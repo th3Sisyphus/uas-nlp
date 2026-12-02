@@ -223,10 +223,6 @@ def tangani_rekaman_kartu(data_wav: bytes) -> None:
     except Exception:  # lapisan terakhir: anak tidak boleh melihat traceback
         asr = gangguan("rusak")
     if asr["gangguan"]:
-        s = st.session_state
-        s.gangguan += 1
-        s.nonce_mic += 1
-        s.nonce_suara += 1
-        s.balasan = {"jenis": "ulang", "pesan": PESAN_GANGGUAN[asr["gangguan"]], "dengar": "", "hasil": None}
+        tetapkan_gangguan(asr["gangguan"])
     else:
         proses_kata(asr["alternatif"])

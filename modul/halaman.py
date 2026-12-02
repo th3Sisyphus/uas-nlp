@@ -215,6 +215,8 @@ def tahap_tanya(cerita: dict, adegan: dict) -> None:
 
 def tahap_hasil(cerita: dict, adegan: dict) -> None:
     s = st.session_state
+    pose = {"benar": "benar", "hampir": "menyemangati"}.get(s.balasan["jenis"], "bingung")
+    narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
     kartu_balasan(s.balasan)
     kartu_banding(s.balasan, adegan, tampilkan_kunci=True)
     panel_detail_nlp(s.balasan)
@@ -329,6 +331,8 @@ def tahap_ucap(kartu: dict, semua: list[dict]) -> None:
 
 def tahap_hasil_kartu(kartu: dict) -> None:
     s = st.session_state
+    pose = {"benar": "benar", "hampir": "menyemangati"}.get(s.balasan["jenis"], "bingung")
+    narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
     kartu_balasan(s.balasan)
     putar_suara(s.balasan["pesan"])
     st.button("Kartu berikutnya", key="tombol_kartu_lanjut", type="primary", width="stretch",

@@ -374,6 +374,27 @@ def uji_audio_hening():
     assert kategori_audio(wav_dari(np.zeros(16000))) == "kosong"
 
 
+def uji_pesan_gangguan_hening_ada():
+    import streamlit as st
+
+    assert asr.PESAN_GANGGUAN["hening"]
+    st.session_state.clear()
+    st.session_state.update(gangguan=0, nonce_mic=0, nonce_suara=0, balasan=None)
+    status.tetapkan_gangguan("hening")
+    balasan = st.session_state["balasan"]
+    assert balasan["jenis"] == "ulang"
+    assert balasan["pesan"] == asr.PESAN_GANGGUAN["hening"]
+    assert st.session_state["gangguan"] == 1
+    st.session_state.clear()
+
+
+def uji_rekaman_kartu_gangguan_pakai_tetapkan_gangguan():
+    with mock.patch.object(status, "transkripsi", return_value=asr.gangguan("hening")), \
+            mock.patch.object(status, "tetapkan_gangguan") as tetapkan:
+        status.tangani_rekaman_kartu(b"")
+    tetapkan.assert_called_once_with("hening")
+
+
 def uji_audio_derau_sangat_kecil():
     assert kategori_audio(wav_dari(np.random.default_rng(1).normal(0, 0.001, 16000))) == "kosong"
 
