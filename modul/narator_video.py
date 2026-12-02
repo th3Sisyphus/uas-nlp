@@ -56,7 +56,7 @@ def _narator_video():
     return st.session_state["_komponen_narator"]["narator_video"]
 
 
-def tampilkan_narator(pose: str, lebar: int = 160) -> None:
+def tampilkan_narator(pose: str, lebar: int = 240) -> None:
     """Menampilkan video narator untuk pose tertentu.
 
     pose tidak dikenal jatuh ke "melambai", sama seperti narator SVG sebelumnya.

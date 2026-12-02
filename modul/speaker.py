@@ -27,10 +27,10 @@ FOLDER_SPEAKER = FOLDER / "aset" / "speaker"
 
 STATUS_SAH = ("siap", "memutar", "nonaktif")
 
-# Tinggi tetap komponen: 176px tombol + label + batang/progres (muncul saat aktif).
+# Tinggi tetap komponen: 130px tombol + label + batang/progres (muncul saat aktif).
 # Nilai tetap wajib karena komponen di dalam shadow root tidak bisa auto-resize.
 # Isi dibatasi overflow:hidden di speaker.css supaya tidak muncul scrollbar.
-TINGGI = 320
+TINGGI = 230
 
 
 @lru_cache(maxsize=3)

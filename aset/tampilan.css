@@ -26,6 +26,18 @@ header[data-testid="stHeader"], #MainMenu, footer,
 .balok:nth-child(5n+3){background:#6FE3B4;transform:rotate(-2deg)}
 .balok:nth-child(5n+4){background:#7CC8FF;transform:rotate(4deg)}
 .balok:nth-child(5n+5){background:#FFA94D;transform:rotate(-3deg)}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes b1{0%,100%{transform:rotate(-4deg) translateY(0)}  50%{transform:rotate(-4deg) translateY(-10px)}}
+  @keyframes b2{0%,100%{transform:rotate(3deg)  translateY(0)}  50%{transform:rotate(3deg)  translateY(-10px)}}
+  @keyframes b3{0%,100%{transform:rotate(-2deg) translateY(0)}  50%{transform:rotate(-2deg) translateY(-10px)}}
+  @keyframes b4{0%,100%{transform:rotate(4deg)  translateY(0)}  50%{transform:rotate(4deg)  translateY(-10px)}}
+  @keyframes b5{0%,100%{transform:rotate(-3deg) translateY(0)}  50%{transform:rotate(-3deg) translateY(-10px)}}
+  .balok-judul .balok:nth-child(5n+1){animation:b1 1.4s ease-in-out infinite}
+  .balok-judul .balok:nth-child(5n+2){animation:b2 1.4s ease-in-out infinite;animation-delay:.14s}
+  .balok-judul .balok:nth-child(5n+3){animation:b3 1.4s ease-in-out infinite;animation-delay:.28s}
+  .balok-judul .balok:nth-child(5n+4){animation:b4 1.4s ease-in-out infinite;animation-delay:.42s}
+  .balok-judul .balok:nth-child(5n+5){animation:b5 1.4s ease-in-out infinite;animation-delay:.56s}
+}
 .anak-judul {
   text-align:center; font-family:'Baloo 2','Trebuchet MS',sans-serif; font-weight:800;
   font-size:clamp(1.25rem,3.6vw,1.75rem); color:#fff; margin:.6rem 0 1.2rem;
@@ -74,8 +86,7 @@ header[data-testid="stHeader"], #MainMenu, footer,
 .kartu-tema { text-align:center; padding:1rem .8rem; margin-bottom:.7rem; }
 .kartu-tema h3 { font-family:'Baloo 2','Trebuchet MS',sans-serif; font-weight:800; font-size:clamp(1.4rem,3vw,1.9rem); color:var(--tinta); margin:0 0 .2rem; line-height:1.15; }
 .kartu-tema p { margin:0; font-size:1.05rem; }
-.st-key-pilih_tema_rakyat button { min-height:88px; }
-.st-key-pilih_tema_rakyat button p { font-size:1.6rem; }
+.tema-ikon { font-size:3.2rem; line-height:1.1; margin-bottom:.35rem; display:block; }
 .stButton button:disabled { opacity:.6; box-shadow:0 3px 0 var(--tinta); }
 
 /* Saringan wilayah dan navigasi halaman di daftar cerita */

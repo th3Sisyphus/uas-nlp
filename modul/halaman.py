@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import random
 
@@ -13,7 +14,7 @@ from modul.daftar import potong_halaman, saring
 from modul.flashcard import gambar_kartu, pengecoh
 from modul.ilustrasi import gambar_adegan
 from modul.komponen import judul_balok, kartu_balasan, kartu_banding, kertas, panel_detail_nlp, papan_stiker
-from modul.konfigurasi import MAKS_GANGGUAN_SUARA
+from modul.konfigurasi import FOLDER, MAKS_GANGGUAN_SUARA
 from modul.korpus import CERITA, FLASHCARD
 from modul.mikrofon import perekam, perkirakan_durasi
 from modul.narator_video import tampilkan_narator
@@ -26,6 +27,11 @@ from modul.tts import putar_suara
 
 WILAYAH = ("Semua", "Jawa", "Sumatera", "Kalimantan", "Sulawesi", "Bali dan Nusa Tenggara", "Nusantara")
 PER_HALAMAN = 6
+
+
+@st.cache_resource
+def _narator_b64(nama: str) -> str:
+    return base64.b64encode((FOLDER / "aset" / "narator" / nama).read_bytes()).decode()
 
 
 def ganti_saringan(wilayah: str) -> None:
@@ -41,15 +47,37 @@ def kejutkan_aku() -> None:
 
 
 def halaman_beranda() -> None:
+    try:
+        _kiri = _narator_b64("salam_rev.mp4")
+        _kanan = _narator_b64("semangat_rev.mp4")
+        st.markdown(f"""
+        <style>
+        .nar-dekor {{
+            position: fixed; bottom: 0; width: 150px;
+            z-index: 0; opacity: 0.88; pointer-events: none;
+            filter: drop-shadow(2px 0 0 #2B2250) drop-shadow(-2px 0 0 #2B2250);
+        }}
+        .nar-dekor-kiri  {{ left: 0; transform-origin: bottom left; }}
+        .nar-dekor-kanan {{ right: 0; transform: scaleX(-1); transform-origin: bottom right; }}
+        </style>
+        <img class="nar-dekor nar-dekor-kiri"  src="data:image/jpeg;base64,{_kiri}"  alt="">
+        <img class="nar-dekor nar-dekor-kanan" src="data:image/jpeg;base64,{_kanan}" alt="">
+        """, unsafe_allow_html=True)
+    except Exception:
+        pass
     st.html(judul_balok("CELOTEH") + '<p class="anak-judul">Mau belajar apa hari ini?</p>')
     tema = [
-        ("Cerita Rakyat", f'{len(CERITA)} cerita', "pilih_tema_rakyat", lambda: ke_daftar()),
-        ("Hewan", f'{len(FLASHCARD["hewan"]["kartu"])} kartu', "pilih_tema_hewan", lambda: mulai_kartu("hewan")),
-        ("Buah", f'{len(FLASHCARD["buah"]["kartu"])} kartu', "pilih_tema_buah", lambda: mulai_kartu("buah")),
+        ("Cerita Rakyat", f'{len(CERITA)} cerita', "pilih_tema_rakyat", lambda: ke_daftar(), "📖"),
+        ("Hewan", f'{len(FLASHCARD["hewan"]["kartu"])} kartu', "pilih_tema_hewan", lambda: mulai_kartu("hewan"), "🐾"),
+        ("Buah", f'{len(FLASHCARD["buah"]["kartu"])} kartu', "pilih_tema_buah", lambda: mulai_kartu("buah"), "🍎"),
     ]
-    for wadah, (nama, keterangan, kunci, aksi) in zip(st.columns(3, gap="medium"), tema):
+    for wadah, (nama, keterangan, kunci, aksi, ikon) in zip(st.columns(3, gap="medium"), tema):
         with wadah:
-            kertas(f"<h3>{html.escape(nama)}</h3><p>{html.escape(keterangan)}</p>", "kartu-tema")
+            kertas(
+                f'<div class="tema-ikon" aria-hidden="true">{ikon}</div>'
+                f'<h3>{html.escape(nama)}</h3><p>{html.escape(keterangan)}</p>',
+                "kartu-tema"
+            )
             st.button("Pilih", key=kunci, type="primary", width="stretch", on_click=aksi)
 
 

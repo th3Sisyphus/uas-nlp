@@ -35,14 +35,14 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 176px;
-  height: 176px;
+  width: 130px;
+  height: 130px;
 }
 
 .spk-cincin {
   position: absolute;
   inset: 0;
-  border-radius: 44px;
+  border-radius: 32px;
   border: 4px solid var(--spk-ungu-muda);
   opacity: 0;
   transform: scale(1);
@@ -51,13 +51,13 @@
 
 #spk-tombol {
   position: relative;
-  width: 176px;
-  height: 176px;
+  width: 130px;
+  height: 130px;
   padding: 0;
   display: grid;
   place-items: center;
   border: var(--spk-garis) solid var(--spk-teks);
-  border-radius: 44px;
+  border-radius: 32px;
   background: var(--spk-krem);
   color: var(--spk-ungu);
   box-shadow: var(--spk-bayang) var(--spk-bayang) 0 var(--spk-teks);
@@ -67,8 +67,8 @@
 }
 
 #spk-tombol svg {
-  width: 88px;
-  height: 88px;
+  width: 65px;
+  height: 65px;
   display: block;
 }
 
