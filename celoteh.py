@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-PANGGUNG DONGENG NUSANTARA
+CELOTEH
 Tugas Pemrograman Akhir NLPTA (IT6073), Tugas A:
 Kuis interaktif belajar bahasa Indonesia berbasis suara untuk anak usia dini.
 
 Cara menjalankan:
     pip install -r requirements.txt
-    streamlit run dongeng_nusantara.py
+    streamlit run celoteh.py
 
 Berkas ini hanya titik masuk aplikasi. Semua logika ada di folder modul/:
     modul/konfigurasi.py   lokasi berkas, ambang, dan batas waktu
@@ -53,7 +53,7 @@ def warna_aktif() -> dict:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Panggung Dongeng Nusantara", page_icon="🦌", layout="centered")
+    st.set_page_config(page_title="Celoteh", page_icon="💬", layout="centered")
     siapkan_state()
     pasang_css(warna_aktif())
 

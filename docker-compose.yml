@@ -1,4 +1,4 @@
-# Panggung Dongeng Nusantara - jalankan dengan: docker compose up --build
+# Celoteh - jalankan dengan: docker compose up --build
 # Buka http://localhost:8501
 #
 # PENTING soal mikrofon: peramban hanya mengizinkan getUserMedia() di
@@ -10,12 +10,12 @@
 # Traefik) dengan sertifikat TLS di depan container ini.
 
 services:
-  dongeng-nusantara:
+  celoteh:
     build:
       context: .
       dockerfile: Dockerfile
-    image: dongeng-nusantara:latest
-    container_name: dongeng-nusantara
+    image: celoteh:latest
+    container_name: celoteh
     ports:
       - "8501:8501"
     environment:

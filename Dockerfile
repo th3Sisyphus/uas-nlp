@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Panggung Dongeng Nusantara - Tugas Pemrograman Akhir NLP
+# Celoteh - Tugas Pemrograman Akhir NLP
 # Dibangun di atas python:3.12-slim. espeak-ng ditambahkan untuk cadangan
 # TTS luring pyttsx3 (dipakai hanya jika edge-tts dan gTTS gagal).
 
@@ -50,4 +50,4 @@ EXPOSE 8501
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD curl --fail http://localhost:8501/_stcore/health || exit 1
 
-ENTRYPOINT ["streamlit", "run", "dongeng_nusantara.py"]
+ENTRYPOINT ["streamlit", "run", "celoteh.py"]

@@ -41,7 +41,7 @@ def kejutkan_aku() -> None:
 
 
 def halaman_beranda() -> None:
-    st.html(judul_balok("DONGENG") + '<p class="anak-judul">Mau belajar apa hari ini?</p>')
+    st.html(judul_balok("CELOTEH") + '<p class="anak-judul">Mau belajar apa hari ini?</p>')
     tema = [
         ("Cerita Rakyat", f'{len(CERITA)} cerita', "pilih_tema_rakyat", lambda: ke_daftar()),
         ("Hewan", f'{len(FLASHCARD["hewan"]["kartu"])} kartu', "pilih_tema_hewan", lambda: mulai_kartu("hewan")),

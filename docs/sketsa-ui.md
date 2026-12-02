@@ -19,7 +19,7 @@ Prinsip umum (lihat `docs/riset.md`):
 ```
 +--------------------------------------------------------------+
 |                                                              |
-|      (  )            Panggung Dongeng Nusantara              |
+|      (  )                   Celoteh                          |
 |      (__)     "Ayo pilih cerita hari ini!"  [DENGAR]         |
 |                                                              |
 |  +----------------+  +----------------+  +----------------+  |

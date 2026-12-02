@@ -3,7 +3,7 @@
 tts_demo.py -- Prototipe Text-to-Speech (TTS), Minggu 1.
 
 Membaca segmen cerita dari korpus/cerita/*.json, lalu menyuarakannya dalam bahasa
-Indonesia. Korpus ini sama dengan korpus yang dibaca aplikasi (dongeng_nusantara.py
+Indonesia. Korpus ini sama dengan korpus yang dibaca aplikasi (celoteh.py
 lewat modul/korpus.py), jadi tidak ada dua sumber yang bisa tidak sinkron. Tiap
 adegan dianggap satu segmen.
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Pengujian aplikasi Panggung Dongeng Nusantara.
+Pengujian aplikasi Celoteh.
 
     python pengujian/uji_sistem.py              uji NLP dan penanganan error, tanpa internet
     python pengujian/uji_sistem.py --langsung   tambah uji sungguhan: Streamlit, gTTS, Google ASR
@@ -521,7 +521,7 @@ def uji_asap_beranda_daftar():
     """Uji asap beranda, daftar cerita, saringan, dan tombol Dengarkan lewat AppTest."""
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(FOLDER_PROYEK / "dongeng_nusantara.py"), default_timeout=30).run()
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
     assert not at.exception, at.exception
     assert at.button(key="pilih_tema_rakyat")
     assert at.button(key="pilih_tema_hewan") and at.button(key="pilih_tema_buah")
@@ -621,7 +621,7 @@ def uji_asap_flashcard():
     """Uji asap beranda kartu tema, jawaban ketik benar, dan tiga jawaban salah."""
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(FOLDER_PROYEK / "dongeng_nusantara.py"), default_timeout=30).run()
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
     assert not at.exception, at.exception
     assert at.button(key="pilih_tema_hewan") and at.button(key="pilih_tema_buah")
 
@@ -644,7 +644,7 @@ def uji_asap_flashcard():
 
     # Halaman kartu berikutnya dibuka lewat sesi baru: AppTest tidak bisa mempertahankan
     # nilai kolom ketik yang sudah hilang dari layar.
-    at = AppTest.from_file(str(FOLDER_PROYEK / "dongeng_nusantara.py"), default_timeout=30)
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
     at.session_state["halaman"] = "kartu"
     at.session_state["tema_kartu"] = "hewan"
     at.session_state["sesi_kartu"] = korpus.FLASHCARD["hewan"]["kartu"][:konfigurasi.JUMLAH_KARTU_SESI]
@@ -663,7 +663,7 @@ def uji_asap_flashcard():
     # sedangkan kartu berikutnya tidak punya kolom itu.
     s_nilai = {k: at.session_state[k] for k in ("halaman", "tema_kartu", "sesi_kartu", "no_kartu",
                                                 "tahap_kartu", "atur_ketik", "balasan")}
-    at = AppTest.from_file(str(FOLDER_PROYEK / "dongeng_nusantara.py"), default_timeout=30)
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
     for nama in ("halaman", "tema_kartu", "sesi_kartu", "no_kartu", "tahap_kartu", "atur_ketik", "balasan"):
         at.session_state[nama] = s_nilai[nama]
     at.run()
@@ -745,7 +745,7 @@ def cek_langsung() -> None:
     from streamlit.testing.v1 import AppTest
 
     print("1. Menjalankan aplikasi lewat AppTest Streamlit...")
-    at = AppTest.from_file(str(FOLDER_PROYEK / "dongeng_nusantara.py"), default_timeout=30).run()
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
     assert not at.exception, at.exception
     at.button(key="pilih_kancil").click().run()
     assert not at.exception, at.exception

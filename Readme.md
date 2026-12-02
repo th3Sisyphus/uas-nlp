@@ -1,4 +1,4 @@
-# Panggung Dongeng Nusantara
+# Celoteh
 
 Kuis interaktif berbasis suara untuk anak usia dini (4–6 tahun). Narator (video chibi) membacakan dongeng Nusantara adegan demi adegan dan memandu kartu kata, lalu anak menjawab dengan suaranya. Jawaban anak diubah menjadi teks (ASR), dinilai dengan **TF-IDF dan cosine similarity** (bukan exact match), lalu dibalas dengan suara (TTS). Suara narator memakai **edge-tts** (suara saraf bahasa Indonesia yang lebih berintonasi), dengan cadangan otomatis gTTS lalu pyttsx3.
 
@@ -31,7 +31,7 @@ Tugas Pemrograman Akhir NLP (TI6073/IT9423), Tugas A, UKDW.
 
 ```
 uas-nlp/
-├── dongeng_nusantara.py        titik masuk aplikasi (main), dijalankan dengan streamlit run
+├── celoteh.py        titik masuk aplikasi (main), dijalankan dengan streamlit run
 ├── tts_demo.py                 demo TTS: edge-tts, gTTS, pyttsx3, cache dan pra-render audio
 ├── asr_demo.py                 demo ASR: mikrofon atau berkas WAV
 ├── uji_narator.py              pratinjau video narator per pose, di luar alur aplikasi
@@ -80,7 +80,7 @@ uas-nlp/
 │   ├── cerita-rakyat/             aturan penulisan, validasi, dan sumber korpus cerita rakyat
 │   ├── asset/                     aset pendukung dokumen (video curtain, mockup)
 │   ├── laporan/
-│   │   └── Laporan_Panggung_Dongeng_Nusantara.pdf
+│   │   └── Laporan_Celoteh.pdf
 │   └── laporan-ai/
 │       └── laporan-progres-week1.md
 ├── .streamlit/config.toml      tema terang, dan mengaktifkan static serving untuk video narator
@@ -89,7 +89,7 @@ uas-nlp/
 └── Readme.md
 ```
 
-- **Kode** ada di `dongeng_nusantara.py` (hanya titik masuk) dan folder `modul/`. `tts_demo.py`, `asr_demo.py`, dan `uji_narator.py` adalah skrip demo yang berdiri sendiri. Semua kode ditulis sebagai fungsi, tanpa class.
+- **Kode** ada di `celoteh.py` (hanya titik masuk) dan folder `modul/`. `tts_demo.py`, `asr_demo.py`, dan `uji_narator.py` adalah skrip demo yang berdiri sendiri. Semua kode ditulis sebagai fungsi, tanpa class.
 - **Data** ada di `korpus/`, sehingga menambah cerita atau kartu kata tidak perlu mengubah kode.
 - **Aset, statis, pengujian, dan dokumen** masing-masing punya folder sendiri. Folder yang bertanda "rencana" baru berisi penanda kosong (`.gitkeep`).
 
@@ -113,7 +113,7 @@ uas-nlp/
 | `komponen.py` | `pasang_css()`, `kartu_banding()`, `pengaturan_guru()` | Potongan tampilan yang dipakai ulang, dan panel guru | konfigurasi, korpus |
 | `halaman.py` | `halaman_beranda()`, `halaman_daftar()`, `halaman_cerita()`, `halaman_kartu()`, `halaman_tamat()` | Susunan tiap halaman | konfigurasi, korpus, daftar, flashcard, ilustrasi, mikrofon, narator_video, status, komponen, tts |
 
-`dongeng_nusantara.py` hanya menyiapkan halaman, memasang CSS sesuai dunia aktif, menjalankan panel guru di sidebar, lalu memanggil halaman yang sedang aktif.
+`celoteh.py` hanya menyiapkan halaman, memasang CSS sesuai dunia aktif, menjalankan panel guru di sidebar, lalu memanggil halaman yang sedang aktif.
 
 ## Kebutuhan
 
@@ -137,7 +137,7 @@ source .venv/bin/activate       # macOS atau Linux
 pip install -r requirements.txt
 
 # 4. Jalankan aplikasi
-streamlit run dongeng_nusantara.py
+streamlit run celoteh.py
 ```
 
 Peramban akan terbuka di <http://localhost:8501>. Izinkan akses mikrofon saat diminta.
@@ -159,8 +159,8 @@ docker compose down
 Peramban dibuka di <http://localhost:8501>, sama seperti menjalankan langsung dengan Python. Tanpa Docker Compose, bisa juga memakai `docker` biasa:
 
 ```bash
-docker build -t dongeng-nusantara .
-docker run --rm -p 8501:8501 dongeng-nusantara
+docker build -t celoteh .
+docker run --rm -p 8501:8501 celoteh
 ```
 
 **Penting soal mikrofon di Docker:** peramban hanya mengizinkan akses mikrofon di konteks aman, yaitu `localhost` atau HTTPS. Mengakses `http://localhost:8501` di komputer yang sama (termasuk saat container berjalan di komputer itu) **aman**. Jika container ini dipindah ke server lain dan dibuka lewat alamat IP atau domain HTTP biasa (bukan `localhost`, bukan HTTPS), peramban akan **menolak** izin mikrofon. Untuk deployment nyata ke server, taruh reverse proxy (Caddy, Nginx, atau Traefik) dengan sertifikat TLS di depan container ini.
@@ -316,7 +316,8 @@ Belum diimplementasikan; folder pendukungnya sudah disiapkan.
 | 1.0 | Aplikasi Streamlit: dongeng bersuara, penilaian TF-IDF dan cosine, penanganan gangguan suara, panel guru |
 | 1.1 | edge-tts menjadi mesin suara utama (cadangan gTTS dan pyttsx3), `tts_demo.py` dengan cache dan pra-render, perapian struktur folder |
 | 1.2 | Menu tema (Cerita Rakyat, Hewan, Buah), mode flashcard kartu kata dengan mode ketuk gambar cadangan, korpus diperluas menjadi 31 cerita rakyat dan 65 kartu flashcard, narator diganti menjadi video dengan gelembung bicara, komponen mikrofon dan speaker kustom, saringan wilayah dan pencarian judul cerita, dukungan Docker |
+| 1.3 | Ganti nama brand menjadi Celoteh |
 
 ## Laporan
 
-Penjelasan lengkap tentang landasan teori, modul NLP, penanganan kesalahan, daftar fungsi, dan hasil uji ada di [docs/laporan/Laporan_Panggung_Dongeng_Nusantara.pdf](docs/laporan/Laporan_Panggung_Dongeng_Nusantara.pdf).
+Penjelasan lengkap tentang landasan teori, modul NLP, penanganan kesalahan, daftar fungsi, dan hasil uji ada di [docs/laporan/Laporan_Celoteh.pdf](docs/laporan/Laporan_Celoteh.pdf).
