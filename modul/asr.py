@@ -27,8 +27,10 @@ from modul.konfigurasi import BAHASA_ASR, BATAS_WAKTU_ASR, DURASI_MINIMUM, RMS_M
 # Pesan yang dibacakan TTS untuk tiap jenis gangguan.
 PESAN_GANGGUAN = {
     "kosong": "Hmm, belum ada suara yang masuk. Yuk, dekatkan mikrofon, lalu bicara lebih keras!",
+    "hening": "Aku belum mendengar suaramu. Yuk, bicara lagi ya!",
     "terpotong": "Suaramu terpotong. Yuk, ucapkan sampai selesai, baru tekan tombol berhenti!",
     "tidak_jelas": "Maaf, suaramu belum terdengar jelas, yuk coba ucapkan lagi!",
+    "kurang_terdengar": "Wah, suaranya kurang terdengar, coba bilang sekali lagi yuk!",
     "kurang_yakin": "Maaf, aku belum yakin mendengarnya. Yuk, ucapkan lagi pelan-pelan!",
     "internet": "Maaf, sambungan internetnya sedang terganggu. Minta tolong orang dewasa memeriksanya, ya!",
     "rusak": "Rekamannya tidak bisa dibuka. Yuk, kita rekam sekali lagi!",

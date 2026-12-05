@@ -1,5 +1,5 @@
 ========================================================
- PANGGUNG DONGENG NUSANTARA
+ CELOTEH
  Kuis Interaktif Belajar Bahasa Indonesia Berbasis Suara
  Tugas Pemrograman Akhir NLP (Tugas A) - Versi 1.1
 ========================================================
@@ -18,7 +18,7 @@ utama. Jika gagal, otomatis pindah ke gTTS, lalu pyttsx3 (luring).
 --------------------------------------------------------
     ReadMe.txt                  berkas ini
     Readme.md                   penjelasan lengkap proyek
-    dongeng_nusantara.py        aplikasi utama (Streamlit)
+    celoteh.py        aplikasi utama (Streamlit)
     tts_demo.py                 demo Text-to-Speech
     asr_demo.py                 demo Automated Speech Recognition
     modul/*.py                  seluruh logika aplikasi
@@ -90,7 +90,7 @@ berkas: python asr_demo.py --berkas jawab.wav
 --------------------------------------------------------
 Dari folder proyek:
 
-    streamlit run dongeng_nusantara.py
+    streamlit run celoteh.py
 
 Peramban terbuka di http://localhost:8501. Izinkan akses mikrofon.
 

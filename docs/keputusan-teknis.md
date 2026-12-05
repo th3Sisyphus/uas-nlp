@@ -82,3 +82,16 @@ pip install gTTS pyttsx3 SpeechRecognition PyAudio
 - TTS: edgeTTS (utama), pyttsx3 dan gtts (cadangan)
 - ASR: SpeechRecognition + Google
 - UI: Streamlit, HTML + CSS + Threejs
+
+## 6. Pesan gangguan suara dan narator hasil
+
+- Semua kategori gangguan yang bisa tiba dari komponen mikrofon (termasuk
+  `hening`, yaitu mikrofon tidak mendeteksi suara) wajib punya entri di
+  `PESAN_GANGGUAN` (`modul/asr.py`). Tanpa entri itu `tetapkan_gangguan`
+  melempar `KeyError` dan traceback tampil ke anak.
+- Pesan gangguan hanya disusun di satu tempat: `tetapkan_gangguan`
+  (`modul/status.py`). Jalur cerita maupun flashcard memanggilnya, supaya
+  kategori baru tidak perlu ditambahkan di dua tempat.
+- Tahap hasil (cerita dan kartu) menampilkan narator dan gelembung teks dengan
+  pemetaan pose yang sama seperti tahap tanya dan ucap, agar umpan balik benar
+  tidak hanya berupa kartu statis.

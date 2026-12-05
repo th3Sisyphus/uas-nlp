@@ -1,12 +1,10 @@
-# Panggung Dongeng Nusantara
+# Celoteh
 
-Kuis interaktif berbasis suara untuk anak usia dini (4–6 tahun). Narator membacakan dongeng Nusantara adegan demi adegan, lalu anak menjawab pertanyaan dengan suaranya. Jawaban anak diubah menjadi teks (ASR), dinilai dengan **TF-IDF dan cosine similarity** (bukan exact match), lalu dibalas dengan suara (TTS).
+Kuis interaktif berbasis suara untuk anak usia dini (4–6 tahun). Narator (video chibi) membacakan dongeng Nusantara adegan demi adegan dan memandu kartu kata, lalu anak menjawab dengan suaranya. Jawaban anak diubah menjadi teks (ASR), dinilai dengan **TF-IDF dan cosine similarity** (bukan exact match), lalu dibalas dengan suara (TTS). Suara narator memakai **edge-tts** (suara saraf bahasa Indonesia yang lebih berintonasi), dengan cadangan otomatis gTTS lalu pyttsx3.
 
-Tugas Pemrograman Akhir NLPTA (IT6073), Tugas A.
+Tugas Pemrograman Akhir NLP (TI6073/IT9423), Tugas A, UKDW.
 
 ## Anggota kelompok
-
-> Wajib diisi sebelum dikumpulkan.
 
 | No | NIM | Nama |
 |----|-----|------|
@@ -16,90 +14,116 @@ Tugas Pemrograman Akhir NLPTA (IT6073), Tugas A.
 
 ## Fitur utama
 
-- **3 dongeng, 15 adegan**: Si Kancil dan Buaya, Timun Mas, Malin Kundang. Tiap adegan bergambar dan dibacakan narator.
-- **Jawaban lisan**: anak merekam jawaban langsung di peramban, lalu Google Speech Recognition mentranskripsinya.
+- **Menu tema**: Cerita Rakyat (31 cerita, difilter per wilayah dan dicari judulnya), Hewan (33 kartu), dan Buah (32 kartu).
+- **Narator video**: klip MP4 berlatar hijau yang latarnya dibuang di peramban (canvas), dengan enam pose (melambai, bicara, mendengar, benar, menyemangati, bingung) dan gelembung teks di sampingnya untuk narasi, pertanyaan, dan umpan balik.
+- **Suara narator berintonasi**: edge-tts `id-ID-GadisNeural` sebagai mesin utama. Jika internet atau layanan gagal, aplikasi pindah sendiri ke gTTS, lalu ke pyttsx3 (luring).
+- **Mikrofon anak khusus**: komponen satu-tombol dengan empat status (siap, mendengarkan, memproses, nonaktif), mendeteksi hening di sisi peramban, dengan `st.audio_input` bawaan Streamlit sebagai cadangan (mode "mikrofon klasik").
+- **Mode kartu kata (flashcard)**: tahap kenal (gambar/emoji + kalimat) lalu tahap ucap (anak menyebutkan kata); setelah beberapa kali gangguan suara berturut-turut, berpindah otomatis ke mode ketuk gambar.
+- **Jawaban lisan**: anak merekam jawaban langsung di peramban, lalu Google Speech Recognition mentranskripsinya (n-best beserta keyakinannya).
 - **Penilaian NLP yang toleran**: menerima "kancil melompat ke punggungnya buaya", "boaya", atau "seneng", tetapi menolak "bukan batu".
 - **Umpan balik ramah anak**: pujian, petunjuk bertingkat, lalu kunci jawaban dibacakan pada percobaan ketiga.
-- **Narator bersuara alami**: edge-tts dengan suara `id-ID-GadisNeural` (bisa diganti `id-ID-ArdiNeural` lewat `SUARA_TTS` di `modul/konfigurasi.py`). Jika gagal, otomatis pindah ke gTTS, lalu pyttsx3 luring.
-- **Penanganan gangguan suara**: rekaman hening, terpotong, tidak jelas, atau internet putus dibalas dengan pesan ramah, dan kesempatan anak tidak berkurang.
-- **Panel guru**: batas lulus, detail NLP, mode ketik tanpa mikrofon, narator pelan, dan tabel hasil di akhir cerita.
+- **Penanganan gangguan suara**: rekaman hening, terpotong, tidak jelas, kurang terdengar, kurang yakin, atau internet putus dibalas dengan pesan ramah, dan kesempatan anak tidak berkurang (kecuali untuk jawaban yang memang salah).
+- **Demo terpisah**: `tts_demo.py` (membandingkan mesin suara, pra-render audio), `asr_demo.py` (menguji pengenalan suara dari mikrofon atau berkas WAV), dan `uji_narator.py` (pratinjau video narator per pose).
+- **Panel guru**: batas lulus, detail NLP, mode ketik tanpa mikrofon, narator pelan, mikrofon klasik, dan tabel hasil di akhir cerita.
+- **Docker**: image siap pakai lewat `Dockerfile` dan `docker-compose.yml`, termasuk healthcheck.
 
 ## Struktur folder
 
 ```
 uas-nlp/
-├── dongeng_nusantara.py        titik masuk aplikasi (main), dijalankan dengan streamlit run
-├── tts_demo.py                 prototipe TTS: edge-tts, cadangan gTTS lalu pyttsx3
-├── asr_demo.py                 prototipe ASR dari mikrofon atau berkas WAV
+├── celoteh.py        titik masuk aplikasi (main), dijalankan dengan streamlit run
+├── tts_demo.py                 demo TTS: edge-tts, gTTS, pyttsx3, cache dan pra-render audio
+├── asr_demo.py                 demo ASR: mikrofon atau berkas WAV
+├── uji_narator.py              pratinjau video narator per pose, di luar alur aplikasi
+├── Dockerfile                  image aplikasi (python:3.12-slim + espeak-ng, ffmpeg, curl)
+├── docker-compose.yml          menjalankan image dengan: docker compose up --build
 ├── modul/                      seluruh logika aplikasi
-│   ├── konfigurasi.py          lokasi berkas, ambang, batas waktu, suara edge-tts
-│   ├── korpus.py               memuat korpus dongeng dan leksikon
-│   ├── nlp.py                  praproses, TF-IDF, cosine similarity
-│   ├── tts.py                  suara narator: edge-tts, cadangan gTTS lalu pyttsx3
-│   ├── asr.py                  pemeriksaan rekaman, Google Speech Recognition
-│   ├── kuis.py                 pujian, petunjuk bertingkat, kunci jawaban
-│   ├── ilustrasi.py            gambar adegan (SVG)
-│   ├── status.py               status permainan di st.session_state
-│   ├── komponen.py             CSS, kartu, papan stiker, panel guru
-│   └── halaman.py              halaman beranda, cerita, dan tamat
-├── korpus/                     data dongeng
-│   ├── cerita/
-│   │   ├── 01_kancil.json      Si Kancil dan Buaya
-│   │   ├── 02_timun.json       Timun Mas
-│   │   └── 03_malin.json       Malin Kundang
-│   ├── flashcard/              tempat data flashcard (masih kosong)
-│   └── leksikon.json           stopword, kata pengisi, kamus normalisasi, kata dasar
+│   ├── konfigurasi.py          lokasi berkas, suara TTS, ambang, dan batas waktu
+│   ├── korpus.py                memuat korpus cerita dan flashcard, serta leksikon
+│   ├── daftar.py                penyaringan dan pembagian halaman daftar cerita
+│   ├── nlp.py                   praproses, TF-IDF, cosine similarity
+│   ├── flashcard.py             sesi kartu kata, pencocokan ucapan, pengecoh
+│   ├── tts.py                   suara narator: edge-tts, cadangan gTTS lalu pyttsx3
+│   ├── speaker.py                komponen pemutar suara (tombol speaker)
+│   ├── asr.py                    pemeriksaan rekaman, Google Speech Recognition, pesan gangguan
+│   ├── mikrofon.py               komponen mikrofon anak (status, deteksi hening)
+│   ├── kuis.py                   pujian, petunjuk bertingkat, kunci jawaban
+│   ├── ilustrasi.py              gambar adegan cerita (SVG)
+│   ├── narator_video.py          komponen narator video (pose -> klip MP4)
+│   ├── narator.py                narator chibi SVG lama, sudah tidak dipakai (digantikan narator_video.py)
+│   ├── status.py                 status permainan di st.session_state
+│   ├── komponen.py               CSS, kartu umpan balik, papan stiker, panel guru
+│   └── halaman.py                halaman beranda, daftar, cerita, kartu, dan tamat
+├── korpus/                     data cerita dan flashcard
+│   ├── cerita/                  31 berkas JSON, satu per cerita rakyat
+│   ├── flashcard/
+│   │   ├── hewan.json            33 kartu kata hewan
+│   │   └── buah.json             32 kartu kata buah
+│   └── leksikon.json             stopword, kata pengisi, kamus normalisasi, kata dasar
 ├── aset/
-│   ├── tampilan.css            gaya tampilan
-│   ├── gambar/                 gambar tambahan: cerita/, hewan/, buah/
-│   └── model3d/                tempat berkas model 3D (masih kosong)
-├── suara/                      hasil suara dari tts_demo.py (tidak di-commit)
+│   ├── tampilan.css              gaya tampilan
+│   ├── mikrofon/                 HTML/CSS/JS komponen mikrofon anak
+│   ├── speaker/                  HTML/CSS/JS komponen pemutar suara
+│   ├── narator/                  klip MP4 narator (satu per pose) dan gambar pratinjau
+│   ├── gambar/                   (kosong) cerita/, hewan/, buah/ untuk gambar flashcard, rencana
+│   └── model3d/                  (kosong) berkas .glb jika memakai animasi 3D, rencana
+├── static/                     klip MP4 narator yang disajikan Streamlit lewat /app/static/...
 ├── pengujian/
-│   └── uji_sistem.py           evaluasi NLP dan 36 uji unit
+│   ├── uji_sistem.py             evaluasi NLP dan uji unit
+│   ├── pratinjau_mikrofon.py     halaman Streamlit terpisah untuk uji komponen mikrofon
+│   └── pratinjau_speaker.py      halaman Streamlit terpisah untuk uji komponen speaker
 ├── docs/
-│   ├── riset.md                catatan riset
-│   ├── keputusan-teknis.md     catatan keputusan teknis
-│   ├── sketsa-ui.md            sketsa tampilan
-│   ├── laporan/                Laporan_Panggung_Dongeng_Nusantara.pdf
-│   └── laporan-ai/             catatan progres per minggu
-├── prompt/                     catatan prompt dan revisi
-├── ai/                         catatan tambahan
-├── .streamlit/config.toml      memaksa tema terang
-├── requirements.txt            daftar pustaka aplikasi
-├── requirements-demo.txt       pustaka tambahan untuk tts_demo.py dan asr_demo.py
-├── Readme.md                   dokumentasi ini
-└── ReadMe.txt                  catatan singkat
+│   ├── riset.md                  riset belajar bahasa anak usia dini
+│   ├── keputusan-teknis.md       perbandingan pustaka TTS, ASR, dan UI
+│   ├── sketsa-ui.md               sketsa antarmuka
+│   ├── Desain Ramah Anak.md       prinsip desain ramah anak
+│   ├── cerita-rakyat/             aturan penulisan, validasi, dan sumber korpus cerita rakyat
+│   ├── asset/                     aset pendukung dokumen (video curtain, mockup)
+│   ├── laporan/
+│   │   └── Laporan_Celoteh.pdf
+│   └── laporan-ai/
+│       └── laporan-progres-week1.md
+├── .streamlit/config.toml      tema terang, dan mengaktifkan static serving untuk video narator
+├── requirements.txt             pustaka aplikasi (juga dipakai saat build Docker)
+├── ReadMe.txt                    berkas teks untuk pengumpulan
+└── Readme.md
 ```
 
-- **Kode** ada di `dongeng_nusantara.py` (hanya titik masuk) dan folder `modul/`. Semua kode ditulis sebagai fungsi, tanpa class.
-- **Data** ada di `korpus/`, sehingga menambah cerita tidak perlu mengubah kode.
-- **Aset, pengujian, dan dokumen** masing-masing punya folder sendiri.
-- **Demo** (`tts_demo.py`, `asr_demo.py`) ada di akar supaya path `korpus/cerita` dan `suara/` dihitung dari folder proyek.
+- **Kode** ada di `celoteh.py` (hanya titik masuk) dan folder `modul/`. `tts_demo.py`, `asr_demo.py`, dan `uji_narator.py` adalah skrip demo yang berdiri sendiri. Semua kode ditulis sebagai fungsi, tanpa class.
+- **Data** ada di `korpus/`, sehingga menambah cerita atau kartu kata tidak perlu mengubah kode.
+- **Aset, statis, pengujian, dan dokumen** masing-masing punya folder sendiri. Folder yang bertanda "rencana" baru berisi penanda kosong (`.gitkeep`).
 
 ### Peran tiap modul
 
 | Modul | Fungsi penting | Peran | Memakai modul |
 |---|---|---|---|
-| `konfigurasi.py` | – | Lokasi berkas, ambang skor, batas waktu | – |
-| `korpus.py` | `muat_cerita()` | Membaca dan memeriksa berkas JSON dongeng | konfigurasi |
-| `nlp.py` | `praproses()`, `nilai_jawaban()`, `nilai_alternatif()` | Inti NLP: menilai jawaban anak | konfigurasi, korpus |
-| `tts.py` | `buat_suara()`, `putar_suara()` | Teks menjadi suara: edge-tts, cadangan gTTS lalu pyttsx3 | konfigurasi |
-| `asr.py` | `periksa_audio()`, `transkripsi()` | Suara menjadi teks, dan mendeteksi gangguan | konfigurasi |
-| `kuis.py` | `putuskan()` | Memilih pujian, petunjuk, atau kunci jawaban | konfigurasi, asr |
-| `ilustrasi.py` | `gambar_adegan()` | Menyusun gambar adegan dari korpus | korpus |
-| `status.py` | `proses_teks()`, `tangani_rekaman()` | Menghubungkan rekaman, NLP, dan kuis | konfigurasi, korpus, nlp, asr, kuis |
-| `komponen.py` | `pasang_css()`, `kartu_banding()` | Potongan tampilan yang dipakai ulang | konfigurasi, korpus |
-| `halaman.py` | `halaman_beranda()`, `halaman_cerita()`, `halaman_tamat()` | Susunan tiap halaman | konfigurasi, korpus, ilustrasi, tts, status, komponen |
+| `konfigurasi.py` | – | Lokasi berkas, suara TTS, ambang skor, batas waktu | – |
+| `korpus.py` | `muat_cerita()` | Membaca dan memeriksa berkas JSON cerita dan flashcard | konfigurasi |
+| `daftar.py` | `saring()`, `potong_halaman()` | Penyaringan wilayah/judul dan pembagian halaman daftar cerita | – |
+| `nlp.py` | `praproses()`, `nilai_jawaban()`, `nilai_alternatif()` | Inti NLP: menilai jawaban cerita | konfigurasi, korpus |
+| `flashcard.py` | `pilih_sesi()`, `cocokkan_kata()`, `pengecoh()` | Sesi kartu kata, pencocokan ucapan, pengecoh untuk mode ketuk gambar | konfigurasi, nlp |
+| `tts.py` | `buat_suara()`, `putar_suara()` | Teks menjadi suara: edge-tts, cadangan gTTS lalu pyttsx3; hasil di-cache selama aplikasi berjalan | konfigurasi, speaker |
+| `speaker.py` | `tampilkan_speaker()` | Komponen tombol pemutar suara | konfigurasi |
+| `asr.py` | `periksa_audio()`, `transkripsi()`, `PESAN_GANGGUAN` | Suara menjadi teks, dan mendeteksi/memberi pesan gangguan suara | konfigurasi |
+| `mikrofon.py` | `perekam()`, `perkirakan_durasi()` | Komponen mikrofon anak, menerjemahkan rekaman/hening/izin ditolak | konfigurasi |
+| `kuis.py` | `putuskan()` | Memilih pujian, petunjuk, atau kunci jawaban (cerita) | konfigurasi, asr |
+| `ilustrasi.py` | `gambar_adegan()` | Menyusun gambar adegan cerita dari korpus (SVG) | korpus |
+| `narator_video.py` | `tampilkan_narator()` | Menampilkan klip video narator sesuai pose | konfigurasi |
+| `status.py` | `proses_teks()`, `proses_kata()`, `tangani_rekaman()` | Menghubungkan rekaman, NLP, dan kuis, untuk cerita maupun flashcard | konfigurasi, korpus, nlp, asr, kuis, flashcard |
+| `komponen.py` | `pasang_css()`, `kartu_banding()`, `pengaturan_guru()` | Potongan tampilan yang dipakai ulang, dan panel guru | konfigurasi, korpus |
+| `halaman.py` | `halaman_beranda()`, `halaman_daftar()`, `halaman_cerita()`, `halaman_kartu()`, `halaman_tamat()` | Susunan tiap halaman | konfigurasi, korpus, daftar, flashcard, ilustrasi, mikrofon, narator_video, status, komponen, tts |
 
-`dongeng_nusantara.py` hanya menyiapkan halaman, memasang CSS, lalu memanggil halaman yang sedang aktif.
+`celoteh.py` hanya menyiapkan halaman, memasang CSS sesuai dunia aktif, menjalankan panel guru di sidebar, lalu memanggil halaman yang sedang aktif.
 
 ## Kebutuhan
 
-- **Python 3.11 atau lebih baru.** Streamlit 1.66 tidak mendukung Python 3.10.
-- **Koneksi internet**, untuk suara narator (edge-tts dan gTTS) dan pengenalan suara (Google).
+- **Python 3.11 atau lebih baru** untuk menjalankan tanpa Docker (image Docker memakai Python 3.12). Streamlit 1.66 tidak mendukung Python 3.10.
+- Koneksi internet, untuk suara narator (edge-tts, cadangan gTTS) dan pengenalan suara (Google). Tanpa internet, narator memakai pyttsx3 (luring, kualitas bergantung pada suara yang terpasang di komputer/image).
 - Mikrofon, dan peramban Chrome, Edge, atau Firefox.
 
 ## Instalasi dan menjalankan
+
+### Opsi A — langsung dengan Python
 
 ```bash
 # 1. Masuk ke folder proyek, lalu buat lingkungan virtual
@@ -113,36 +137,68 @@ source .venv/bin/activate       # macOS atau Linux
 pip install -r requirements.txt
 
 # 4. Jalankan aplikasi
-streamlit run dongeng_nusantara.py
+streamlit run celoteh.py
 ```
 
 Peramban akan terbuka di <http://localhost:8501>. Izinkan akses mikrofon saat diminta.
 
-## Menjalankan prototipe suara
+Aplikasi merekam lewat mikrofon peramban, jadi **PyAudio tidak diperlukan** untuk menjalankan aplikasinya. PyAudio hanya dipakai `asr_demo.py`; pasang terpisah dengan `pip install PyAudio` bila ingin menjalankan demo itu.
 
-`tts_demo.py` dan `asr_demo.py` dipakai tanpa Streamlit, dari akar proyek:
+### Opsi B — dengan Docker
+
+Dibutuhkan Docker dan Docker Compose. Tidak perlu memasang Python atau pustaka apa pun secara manual; semuanya (termasuk `espeak-ng` untuk cadangan pyttsx3 dan `ffmpeg` untuk gTTS) sudah disiapkan lewat `Dockerfile`.
 
 ```bash
-pip install -r requirements-demo.txt   # requirements.txt + PyAudio
-python tts_demo.py --daftar            # daftar id cerita dan jumlah segmen
-python tts_demo.py --cerita malin --segmen 2 --suara id-ID-ArdiNeural --rate -10% --pitch 5
-python tts_demo.py --bandingkan        # bandingkan edge-tts, gTTS, dan pyttsx3
-python tts_demo.py --semua             # pra-render semua narasi, tanya, dan umpan balik ke suara/
-python asr_demo.py --durasi 6          # rekam dari mikrofon, cetak teks ASR
-python asr_demo.py --berkas jawab.wav  # uji tanpa mikrofon
+# Build image sekali, lalu jalankan container (dari folder proyek)
+docker compose up --build
+
+# Berhenti
+docker compose down
 ```
 
-**Cache suara.** `tts_demo.py` menyimpan hasil ke `suara/` dengan nama hash dari teks + mesin + suara + rate + pitch. Nama yang sama tidak disintesis ulang; folder `suara/` tidak di-commit.
+Peramban dibuka di <http://localhost:8501>, sama seperti menjalankan langsung dengan Python. Tanpa Docker Compose, bisa juga memakai `docker` biasa:
+
+```bash
+docker build -t celoteh .
+docker run --rm -p 8501:8501 celoteh
+```
+
+**Penting soal mikrofon di Docker:** peramban hanya mengizinkan akses mikrofon di konteks aman, yaitu `localhost` atau HTTPS. Mengakses `http://localhost:8501` di komputer yang sama (termasuk saat container berjalan di komputer itu) **aman**. Jika container ini dipindah ke server lain dan dibuka lewat alamat IP atau domain HTTP biasa (bukan `localhost`, bukan HTTPS), peramban akan **menolak** izin mikrofon. Untuk deployment nyata ke server, taruh reverse proxy (Caddy, Nginx, atau Traefik) dengan sertifikat TLS di depan container ini.
+
+Variabel lingkungan `STREAMLIT_SERVER_HEADLESS=true` sudah diset lewat `Dockerfile`/`docker-compose.yml` sehingga Streamlit tidak mencoba membuka peramban dari dalam container. Korpus dan aset sudah ikut dalam image (`COPY . .` di `Dockerfile`), jadi tidak perlu volume tambahan untuk menjalankan aplikasi; edge-tts dan gTTS tetap butuh koneksi internet dari dalam container.
+
+## Demo suara terpisah
+
+Jalankan dari folder proyek. `tts_demo.py` membaca korpus yang sama dengan aplikasi (`korpus/cerita/*.json`), dan menyimpan hasil suara di `suara/` dengan nama hash dari teks, mesin, suara, kecepatan, dan nada, sehingga teks yang sama tidak disintesis ulang.
+
+```bash
+python tts_demo.py --daftar                          # id cerita dan jumlah segmen
+python tts_demo.py                                   # segmen 1 cerita kancil, suara Gadis
+python tts_demo.py --cerita malin --segmen 2 --suara id-ID-ArdiNeural
+python tts_demo.py --rate -10 --pitch 5              # 10% lebih lambat, nada +5 Hz
+python tts_demo.py --mesin gtts                      # paksa mesin: auto, edge, gtts, pyttsx3
+python tts_demo.py --bandingkan                      # tiga mesin, kalimat yang sama
+python tts_demo.py --semua --tanpa-putar             # pra-render seluruh korpus, tanpa memutar
+
+python asr_demo.py                                   # rekam dari mikrofon, cetak teksnya
+python asr_demo.py --durasi 8                        # batas rekam 8 detik
+python asr_demo.py --berkas contoh.wav               # uji dari berkas WAV, tanpa mikrofon
+
+streamlit run uji_narator.py                          # pratinjau video narator, satu pose per kolom
+```
+
+Nilai `--rate` dan `--pitch` ditulis sebagai angka bertanda saja (`-10`, `5`), tanpa `%` atau `Hz`. `asr_demo.py` membutuhkan PyAudio terpasang (`pip install PyAudio`).
 
 ## Cara memakai
 
-1. Pilih cerita, lalu tekan **Dengarkan**.
-2. Dengarkan narator, lalu tekan **Aku siap menjawab**.
-3. Tekan ikon mikrofon, ucapkan jawaban, lalu tekan tombol berhenti.
-4. Sistem membandingkan jawaban anak dengan jawaban dari cerita dan memberi umpan balik.
-5. Setelah lima adegan, halaman **Tamat** menampilkan stiker yang didapat dan catatan untuk guru.
+1. Pilih tema di beranda: **Cerita Rakyat**, **Hewan**, atau **Buah**.
+2. Untuk Cerita Rakyat: saring daftar cerita per wilayah atau cari judulnya, lalu pilih satu cerita (atau tombol **Kejutkan aku!** untuk cerita acak).
+3. Narator membacakan tiap adegan, lalu bertanya; anak menjawab lewat mikrofon (atau mengetik, bila mode ketik diaktifkan guru).
+4. Jawaban dinilai; benar langsung lanjut, salah mendapat petunjuk bertingkat, dan percobaan ketiga membacakan kunci jawaban.
+5. Untuk Hewan/Buah: narator mengenalkan kata lewat kartu, lalu anak menirukan ucapannya; setelah beberapa kali gangguan suara berturut-turut, berganti ke mode ketuk gambar.
+6. Setelah seluruh adegan/kartu selesai, halaman **Tamat**/**Selesai** menampilkan stiker yang didapat (cerita) dan catatan untuk guru.
 
-**Panel "Untuk guru dan orang tua"** ada di bagian bawah halaman:
+**Panel "Untuk guru dan orang tua"** ada di sidebar:
 
 | Pengaturan | Kegunaan |
 |---|---|
@@ -150,6 +206,7 @@ python asr_demo.py --berkas jawab.wav  # uji tanpa mikrofon
 | Tampilkan detail NLP | Memperlihatkan token bersih, kunci terdekat, dan nilai cosine |
 | Ketik jawaban tanpa mikrofon | Untuk demo atau jika mikrofon bermasalah |
 | Suara narator lebih pelan | Narator membaca lebih lambat |
+| Mikrofon klasik | Memakai `st.audio_input` bawaan Streamlit sebagai pengganti komponen mikrofon anak |
 
 ## Cara kerja penilaian jawaban
 
@@ -161,39 +218,13 @@ jawaban (teks ASR) → normalisasi → penanda negasi → stopword → stemming
 
 Contoh: untuk pertanyaan *"Ke mana Kancil melompat?"*, jawaban *"Kancil melompat ke punggungnya buaya"* menjadi token `punggung, buaya` dan lulus, sedangkan *"bukan punggung buaya"* menjadi `tidak_punggung, tidak_buaya` dan ditolak. Rinciannya ada di laporan, bagian 6.
 
+Jawaban kartu kata (Hewan/Buah) dinilai berbeda: kemiripan ucapan dicocokkan langsung ke tiap kartu dalam tema yang sama (lihat `modul/flashcard.py`), bukan lewat TF-IDF, karena kosakatanya tertutup (anak hanya mungkin menyebut salah satu kartu di tema itu).
+
 ## Daftar korpus
 
-Tiap dongeng berisi 5 adegan. Tiap adegan punya narasi, satu pertanyaan, jawaban utama, dan jawaban lain yang juga diterima.
-
-### Si Kancil dan Buaya (Fabel Nusantara)
-
-| No | Pertanyaan | Jawaban utama | Juga diterima |
-|----|------------|---------------|---------------|
-| 1 | Buah apa yang dilihat Si Kancil? | rambutan | buah rambutan |
-| 2 | Hewan apa yang ada di dalam sungai? | buaya | – |
-| 3 | Buaya berbaris seperti apa? | jembatan | – |
-| 4 | Ke mana Kancil melompat? | punggung buaya | punggung, atas buaya, buaya |
-| 5 | Apa yang Kancil ucapkan kepada buaya? | maaf | minta maaf |
-
-### Timun Mas (Cerita rakyat Jawa Tengah)
-
-| No | Pertanyaan | Jawaban utama | Juga diterima |
-|----|------------|---------------|---------------|
-| 1 | Apa yang diberikan raksasa? | biji timun | biji, timun |
-| 2 | Apa warna timun itu? | emas | kuning, kuning emas, warna emas |
-| 3 | Siapa yang datang menjemput Timun Mas? | raksasa | raksasa hijau, buto ijo |
-| 4 | Jarum berubah menjadi apa? | hutan bambu | bambu |
-| 5 | Timun Mas pulang kepada siapa? | ibu | mbok srini, mbok |
-
-### Malin Kundang (Cerita rakyat Sumatera Barat)
-
-| No | Pertanyaan | Jawaban utama | Juga diterima |
-|----|------------|---------------|---------------|
-| 1 | Malin tinggal bersama siapa? | ibu | – |
-| 2 | Malin pergi naik apa? | kapal | kapal besar, perahu |
-| 3 | Bagaimana perasaan ibu saat Malin pulang? | senang | gembira, bahagia, sangat senang |
-| 4 | Malin menjadi anak yang bagaimana? | sombong | durhaka, jahat, nakal, tidak baik |
-| 5 | Malin berubah menjadi apa? | batu | – |
+- **Cerita rakyat**: 31 cerita di `korpus/cerita/*.json`, dikelompokkan per wilayah (Jawa, Sumatera, Kalimantan, Sulawesi, Bali dan Nusa Tenggara, Nusantara) dan bisa dicari judulnya di halaman daftar. Tiap cerita berisi beberapa adegan, masing-masing dengan narasi, satu pertanyaan, jawaban utama, dan jawaban lain yang juga diterima. Aturan penulisan dan validasinya ada di `docs/cerita-rakyat/`.
+- **Flashcard Hewan**: 33 kartu kata di `korpus/flashcard/hewan.json`.
+- **Flashcard Buah**: 32 kartu kata di `korpus/flashcard/buah.json`.
 
 ### Leksikon (`korpus/leksikon.json`)
 
@@ -207,7 +238,7 @@ Tiap dongeng berisi 5 adegan. Tiap adegan punya narasi, satu pertanyaan, jawaban
 
 ## Menambah dongeng baru
 
-1. Salin salah satu berkas di `korpus/cerita/`, misalnya menjadi `04_bawang.json`. Angka di depan menentukan urutan, dan sisanya (`bawang`) menjadi kode cerita.
+1. Salin salah satu berkas di `korpus/cerita/`, misalnya menjadi `32_bawang.json`. Angka di depan menentukan urutan, dan sisanya (`bawang`) menjadi kode cerita.
 2. Isi `judul`, `asal`, `ajaran`, `warna`, dan daftar `adegan`. Contoh satu adegan:
 
    ```json
@@ -226,20 +257,25 @@ Tiap dongeng berisi 5 adegan. Tiap adegan punya narasi, satu pertanyaan, jawaban
    ```
 
    - `utama` harus ada di daftar `kunci`.
-   - Latar yang tersedia: `sungai`, `senja`, `ladang`, `bambu`, `lumpur`, `pantai`, `dermaga`, `badai`, `polos`.
-   - Objek gambar berupa emoji (`"emoji"`), atau gambar buatan sendiri (`"gambar": "kancil" | "pohon" | "batu" | "rambutan"`). Ukuran bidang gambar 960 × 480.
+   - `asal` menentukan wilayah tempat cerita disaring; lihat daftar kata kunci di `modul/daftar.py`.
+   - Objek gambar berupa emoji (`"emoji"`), atau gambar buatan sendiri. Ukuran bidang gambar 960 × 480.
 3. Tambahkan kata dasar baru dari cerita itu ke `kata_dasar` di `korpus/leksikon.json`, misalnya `selendang` dan `cuci`, agar stemmer mengenali "mencuci" dan "selendangnya".
 4. Jalankan `python pengujian/uji_sistem.py`. Kolom yang hilang atau kunci yang tidak bisa dicocokkan langsung dilaporkan.
+
+Menambah kartu kata baru: tambahkan entri di `korpus/flashcard/hewan.json` atau `buah.json`, lihat `KOLOM_KARTU` di `modul/korpus.py` untuk kolom yang wajib diisi.
 
 ## Pengujian
 
 ```bash
-python pengujian/uji_sistem.py              # evaluasi NLP + 36 uji unit, tanpa internet
-python pengujian/uji_sistem.py --langsung   # tambah uji Streamlit, TTS, dan Google ASR sungguhan
+python pengujian/uji_sistem.py              # evaluasi NLP + uji unit, tanpa internet
+python pengujian/uji_sistem.py --langsung   # tambah uji Streamlit, gTTS, dan Google ASR sungguhan
 python pengujian/uji_sistem.py --json hasil.json   # simpan hasil evaluasi ke berkas JSON
+
+streamlit run pengujian/pratinjau_mikrofon.py   # uji komponen mikrofon anak secara terpisah
+streamlit run pengujian/pratinjau_speaker.py    # uji komponen speaker secara terpisah
 ```
 
-Langkah Google ASR pada `--langsung` memerlukan `ffmpeg` untuk mengubah MP3 menjadi WAV. Tanpa ffmpeg, langkah itu dilewati.
+Langkah Google ASR pada `--langsung` memerlukan `ffmpeg` untuk mengubah MP3 menjadi WAV (sudah tersedia di image Docker). Tanpa ffmpeg, langkah itu dilewati.
 
 Hasil evaluasi saat ini (ambang 0,75):
 
@@ -256,16 +292,32 @@ Data uji ditulis atau dibuat oleh pembuat sistem, bukan rekaman suara anak. Penj
 | Gejala | Penyebab dan solusi |
 |---|---|
 | `pip install` gagal memasang streamlit | Versi Python terlalu lama. Periksa dengan `python --version`; minimal 3.11. |
-| `asr_demo.py` gagal: "Mikrofon tidak tersedia" | PyAudio belum terpasang. Jalankan `pip install -r requirements-demo.txt`. |
 | Suara narator tidak otomatis berbunyi | Peramban memblokir autoplay sebelum ada interaksi. Klik di mana saja pada halaman, lalu tekan play. |
-| Suara narator terdengar berbeda dari biasanya | edge-tts gagal (biasanya internet), jadi narator memakai gTTS atau pyttsx3. Periksa koneksi internet. |
-| Mikrofon tidak bisa dipakai | Buka lewat `http://localhost:8501`. Jika dibuka dari komputer lain, peramban mewajibkan HTTPS untuk mikrofon. |
-| Pesan "Alat pengenal suara belum lengkap" | Di Mac Apple Silicon atau Linux ARM, pasang flac (contoh: `brew install flac`). |
+| Mikrofon tidak bisa dipakai | Buka lewat `http://localhost:8501`. Jika dibuka dari komputer lain (termasuk server Docker jarak jauh), peramban mewajibkan HTTPS untuk mikrofon; lihat catatan reverse proxy di bagian Docker. |
+| Pesan "Alat pengenal suara belum lengkap" | Di Mac Apple Silicon atau Linux ARM (tanpa Docker), pasang flac (contoh: `brew install flac`). Image Docker sudah menyertakan dependensi suaranya. |
+| Suara narator terdengar lebih datar dari biasanya | edge-tts gagal, sehingga aplikasi memakai gTTS atau pyttsx3. Periksa internet, perbarui dengan `python -m pip install -U edge-tts`, dan pastikan jam komputer benar. |
+| `tts_demo.py` menampilkan `403 Invalid response status` atau `NoAudioReceived` | Versi edge-tts lama, jam komputer tidak tepat, atau jaringan (proxy, VPN, kampus) memblokir layanan. Coba hotspot HP. Untuk demo, pra-render dengan `--semua` saat jaringan baik. |
 | Pesan "Sambungan internetnya sedang terganggu" | Periksa koneksi internet. Untuk demo tanpa internet, nyalakan mode ketik di panel guru. |
-| Galat `Korpus ... belum lengkap` saat membuka aplikasi | Ada kolom yang hilang di berkas JSON cerita. Pesannya menyebut nama berkas, nomor adegan, dan kolomnya. |
+| Galat `Korpus ... belum lengkap` saat membuka aplikasi | Ada kolom yang hilang di berkas JSON cerita atau flashcard. Pesannya menyebut nama berkas, nomor adegan/kartu, dan kolomnya. |
+| `docker compose up --build` gagal atau container langsung berhenti | Periksa log dengan `docker compose logs -f`. Pastikan port 8501 belum dipakai proses lain di komputer. |
+
+## Rencana pengembangan
+
+Belum diimplementasikan; folder pendukungnya sudah disiapkan.
+
+- Gambar asli untuk kartu flashcard Hewan dan Buah, menggantikan emoji (`aset/gambar/`).
+- Tampilan cerita seperti buku anak dengan animasi balik halaman, dan animasi 3D (Three.js) bila perlu (`aset/model3d/`).
+- Pra-render audio narasi, pertanyaan, dan umpan balik agar demo tetap lancar tanpa internet.
+
+## Riwayat versi
+
+| Versi | Perubahan |
+|---|---|
+| 1.0 | Aplikasi Streamlit: dongeng bersuara, penilaian TF-IDF dan cosine, penanganan gangguan suara, panel guru |
+| 1.1 | edge-tts menjadi mesin suara utama (cadangan gTTS dan pyttsx3), `tts_demo.py` dengan cache dan pra-render, perapian struktur folder |
+| 1.2 | Menu tema (Cerita Rakyat, Hewan, Buah), mode flashcard kartu kata dengan mode ketuk gambar cadangan, korpus diperluas menjadi 31 cerita rakyat dan 65 kartu flashcard, narator diganti menjadi video dengan gelembung bicara, komponen mikrofon dan speaker kustom, saringan wilayah dan pencarian judul cerita, dukungan Docker |
+| 1.3 | Ganti nama brand menjadi Celoteh |
 
 ## Laporan
 
-Penjelasan lengkap tentang landasan teori, modul NLP, penanganan kesalahan, daftar fungsi, dan hasil uji ada di [docs/laporan/Laporan_Panggung_Dongeng_Nusantara.pdf](docs/laporan/Laporan_Panggung_Dongeng_Nusantara.pdf).
-
-
+Penjelasan lengkap tentang landasan teori, modul NLP, penanganan kesalahan, daftar fungsi, dan hasil uji ada di [docs/laporan/Laporan_Celoteh.pdf](docs/laporan/Laporan_Celoteh.pdf).

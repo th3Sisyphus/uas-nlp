@@ -1,4 +1,4 @@
-"""Modul pendukung Panggung Dongeng Nusantara. Titik masuk aplikasi: dongeng_nusantara.py.
+"""Modul pendukung Celoteh. Titik masuk aplikasi: celoteh.py.
 
 Modul dasar dipakai oleh modul di atasnya:
     konfigurasi                    tanpa ketergantungan

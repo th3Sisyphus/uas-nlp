@@ -94,11 +94,13 @@ def panel_detail_nlp(balasan: dict) -> None:
 
 
 def pengaturan_guru() -> None:
-    with st.expander("Untuk guru dan orang tua"):
+    with st.sidebar:
+        st.subheader("Untuk guru dan orang tua")
         st.slider("Batas lulus kecocokan", 0.30, 0.90, step=0.05, key="atur_ambang")
         st.toggle("Tampilkan detail NLP", key="atur_detail")
         st.toggle("Ketik jawaban tanpa mikrofon", key="atur_ketik")
         st.toggle("Suara narator lebih pelan", key="atur_pelan")
+        st.toggle("Mikrofon klasik", key="mikrofon_klasik")
         st.caption(
             "Rekaman suara dikirim ke layanan Google untuk ditranskripsi dan tidak disimpan oleh aplikasi ini. "
             "Internet diperlukan untuk suara narator dan pengenalan suara."
