@@ -115,7 +115,24 @@ Kode hanya di `celoteh.py` (titik masuk) dan `modul/` (ditulis sebagai fungsi, t
 
 **Kebutuhan:** Python 3.11+, koneksi internet (untuk edge-tts/gTTS dan Google ASR), mikrofon, dan peramban Chrome/Edge/Firefox.
 
-### Opsi A — langsung dengan Python
+### Opsi A — dengan `uv` (disarankan)
+
+Pastikan [`uv`](https://docs.astral.sh/uv/) sudah terpasang, lalu sinkronkan environment dan unduh model suara Piper:
+
+```bash
+uv sync
+uv run python scripts/unduh_suara_piper.py
+```
+
+Perintah umum dengan `uv`:
+
+```bash
+uv run streamlit run celoteh.py              # jalankan aplikasi
+uv run python pengujian/uji_sistem.py       # jalankan uji unit & evaluasi NLP
+uv add <nama-paket>                         # tambah dependensi baru
+```
+
+### Opsi B — langsung dengan Python (`pip`)
 
 ```bash
 python -m venv .venv
@@ -126,9 +143,12 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
+python scripts/unduh_suara_piper.py
 ```
 
-### Opsi B — dengan Docker
+> **Model suara luring (Piper):** jalankan `uv run python scripts/unduh_suara_piper.py` (atau `python scripts/unduh_suara_piper.py`) sekali sebelum memakai aplikasi pertama kali untuk mengunduh model suara `id_ID-news_tts-medium` (~60 MB) ke `aset/suara-lokal/`.
+
+### Opsi C — dengan Docker
 
 Tidak perlu memasang Python atau pustaka manual; `espeak-ng` dan `ffmpeg` sudah disiapkan di `Dockerfile`.
 
@@ -155,6 +175,8 @@ Tidak ada berkas `.env`; konfigurasi aplikasi ada di `modul/konfigurasi.py`, dan
 **Menjalankan aplikasi:**
 
 ```bash
+uv run streamlit run celoteh.py
+# atau jika memakai venv + pip:
 streamlit run celoteh.py
 ```
 
