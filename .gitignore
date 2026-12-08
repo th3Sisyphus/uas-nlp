@@ -11,3 +11,5 @@ ai/
 .vscode/
 .playwright-mcp
 .pytest_cache
+aset/suara-lokal/*.onnx
+aset/suara-lokal/*.onnx.json

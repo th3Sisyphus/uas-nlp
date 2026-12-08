@@ -63,6 +63,10 @@ Buka terminal di folder berkas ini, lalu jalankan:
     .venv\Scripts\activate            (Windows)
     source .venv/bin/activate         (macOS atau Linux)
     python -m pip install -r requirements.txt
+    python scripts/unduh_suara_piper.py
+
+Catatan: jalankan python scripts/unduh_suara_piper.py sekali sebelum memakai
+aplikasi pertama kali agar model suara Piper (~60 MB) terunduh untuk mode luring.
 
 Isi requirements.txt:
     streamlit, edge-tts, gTTS, pyttsx3, SpeechRecognition,

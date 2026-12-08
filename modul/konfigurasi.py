@@ -15,6 +15,8 @@ FOLDER_CERITA = FOLDER / "korpus" / "cerita"
 FOLDER_FLASHCARD = FOLDER / "korpus" / "flashcard"
 BERKAS_LEKSIKON = FOLDER / "korpus" / "leksikon.json"
 BERKAS_CSS = FOLDER / "aset" / "tampilan.css"
+FOLDER_SUARA_LOKAL = FOLDER / "aset" / "suara-lokal"
+BERKAS_SUARA_PIPER = FOLDER_SUARA_LOKAL / "id_ID-news_tts-medium.onnx"
 
 BAHASA_ASR = "id-ID"            # kode bahasa untuk Google Speech Recognition
 BAHASA_TTS = "id"               # kode bahasa untuk gTTS

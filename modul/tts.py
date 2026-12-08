@@ -10,6 +10,7 @@ import asyncio
 import io
 import os
 import tempfile
+import wave
 from pathlib import Path
 
 import streamlit as st
@@ -106,8 +107,44 @@ def _suara_pyttsx3(teks: str) -> bytes | None:
             os.remove(jalur)
 
 
+@st.cache_resource(show_spinner=False)
+def _muat_piper(jalur: str):
+    """Memuat model Piper sekali per sesi agar tidak berulang kali membaca berkas ONNX."""
+    from piper_tts import PiperVoice
+
+    return PiperVoice.load(jalur)
+
+
+@st.cache_data(show_spinner=False, max_entries=300)
+def _suara_piper(teks: str, pelan: bool) -> bytes:
+    """Membuat WAV dengan Piper (luring, suara identik di semua OS).
+
+    Hasil di-cache agar teks yang sama tidak disintesis ulang. Jika model belum
+    diunduh atau piper-tts belum terpasang, melempar error sehingga buat_suara()
+    pindah ke mesin berikutnya tanpa menyimpan kegagalan di cache.
+    """
+    from modul.konfigurasi import BERKAS_SUARA_PIPER
+    from piper_tts import SynthesisConfig
+
+    if not BERKAS_SUARA_PIPER.exists():
+        raise FileNotFoundError("model suara Piper belum diunduh")
+    suara = _muat_piper(str(BERKAS_SUARA_PIPER))
+    konfig = SynthesisConfig(length_scale=1.18) if pelan else None
+    wadah = io.BytesIO()
+    with wave.open(wadah, "wb") as berkas_wav:
+        suara.synthesize_wav(teks, berkas_wav, syn_config=konfig)
+    hasil = wadah.getvalue()
+    if not hasil:
+        raise RuntimeError("Piper tidak menghasilkan suara")
+    return hasil
+
+
 def buat_suara(teks: str, pelan: bool = False) -> tuple[bytes | None, str]:
     """Mengembalikan (data_audio, format). data_audio None jika semua mesin TTS gagal."""
+    try:
+        return _suara_piper(teks, pelan), "audio/wav"
+    except Exception:   # model belum diunduh, piper-tts belum terpasang, atau gagal sintesis
+        pass
     try:
         return _suara_edge(teks, pelan, SUARA_TTS), "audio/mpeg"
     except Exception:   # internet putus, layanan menolak, pustaka belum terpasang
