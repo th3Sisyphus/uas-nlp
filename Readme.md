@@ -45,10 +45,11 @@ Anak usia dini belajar bahasa paling baik lewat cerita dan pengulangan lisan, te
 | Bahasa | Python 3.11+ (image Docker memakai 3.12) |
 | Framework UI | Streamlit 1.66+ |
 | NLP | scikit-learn (TF-IDF, cosine similarity), NumPy |
-| TTS | edge-tts (utama), gTTS (cadangan), pyttsx3 (luring) |
+| TTS | Piper (luring), edge-tts, gTTS, pyttsx3; dicoba berurutan sampai ada yang berhasil |
 | ASR | SpeechRecognition (Google Web Speech, `id-ID`) |
 | Metode penilaian | TF-IDF (kata + n-gram huruf) → cosine similarity → ambang 0,75 |
 | Format data | JSON (`korpus/`) |
+| Manajemen paket | uv (`pyproject.toml`, `uv.lock`) atau pip (`requirements.txt`) |
 | Deployment | Docker, docker-compose |
 | Data | 31 cerita rakyat, 33 kartu hewan, 32 kartu buah, leksikon (normalisasi, stopword, kata pengisi, kata dasar) |
 
@@ -62,6 +63,7 @@ uas-nlp/
 ├── tts_demo.py                demo TTS: edge-tts, gTTS, pyttsx3, cache, pra-render
 ├── asr_demo.py                demo ASR: mikrofon atau berkas WAV
 ├── uji_narator.py             pratinjau video narator per pose
+├── pyproject.toml / uv.lock   dependensi untuk uv
 ├── Dockerfile                 image aplikasi (python:3.12-slim + espeak-ng, ffmpeg, curl)
 ├── docker-compose.yml         menjalankan image (docker compose up --build)
 ├── requirements.txt           pustaka aplikasi
@@ -71,7 +73,7 @@ uas-nlp/
 │   ├── daftar.py              saringan wilayah/judul + pembagian halaman
 │   ├── nlp.py                 praproses, TF-IDF, cosine similarity
 │   ├── flashcard.py           sesi kartu kata, pencocokan ucapan, pengecoh
-│   ├── tts.py                 suara narator (edge-tts → gTTS → pyttsx3), cache
+│   ├── tts.py                 suara narator (Piper → edge-tts → gTTS → pyttsx3), cache
 │   ├── speaker.py             komponen pemutar suara
 │   ├── asr.py                 pemeriksaan rekaman, Google ASR, pesan gangguan
 │   ├── mikrofon.py            komponen mikrofon anak
@@ -88,11 +90,14 @@ uas-nlp/
 │   │   ├── hewan.json         33 kartu kata hewan
 │   │   └── buah.json          32 kartu kata buah
 │   └── leksikon.json          stopword, kata pengisi, normalisasi, kata dasar
+├── scripts/
+│   └── unduh_suara_piper.py   unduh model suara Piper ke aset/suara-lokal/
 ├── aset/
 │   ├── tampilan.css           gaya tampilan
 │   ├── mikrofon/              HTML/CSS/JS komponen mikrofon anak
 │   ├── speaker/               HTML/CSS/JS komponen pemutar suara
 │   ├── narator/               klip MP4 narator per pose + pratinjau
+│   ├── suara-lokal/           model Piper (.onnx), diunduh lewat skrip, tidak ikut git
 │   ├── gambar/                (rencana) gambar flashcard
 │   └── model3d/               (rencana) berkas .glb animasi 3D
 ├── static/                    klip MP4 disajikan Streamlit lewat /app/static/...
@@ -100,10 +105,7 @@ uas-nlp/
 │   ├── uji_sistem.py          evaluasi NLP + uji unit
 │   ├── pratinjau_mikrofon.py  halaman uji komponen mikrofon
 │   └── pratinjau_speaker.py   halaman uji komponen speaker
-├── docs/                      riset, keputusan teknis, sketsa UI, aturan korpus, laporan
-├── suara/                     cache audio hasil sintesis TTS
-├── ai/                        dokumen prompt & tambahan
-├── prompt/                    catatan revisi progres
+├── docs/                      riset, keputusan teknis, sketsa UI, aturan
 ├── .streamlit/config.toml     tema terang + static serving video narator
 ├── ReadMe.txt                 berkas teks untuk pengumpulan
 └── Readme.md
@@ -279,6 +281,7 @@ Belum diimplementasikan; folder pendukung sudah disiapkan (`.gitkeep`).
 | 1.1 | edge-tts jadi mesin utama (cadangan gTTS/pyttsx3), `tts_demo.py` dengan cache, perapian struktur |
 | 1.2 | Menu tema, mode flashcard + ketuk gambar, 31 cerita + 65 kartu, narator video, mikrofon/speaker kustom, Docker |
 | 1.3 | Ganti nama brand menjadi Celoteh |
+| 1.4 | Piper TTS luring sebagai mesin pertama, skrip unduh model, dukungan `uv` |
 
 ## Anggota Kelompok
 
