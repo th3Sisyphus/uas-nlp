@@ -33,9 +33,9 @@ IDLE_DETIK = 10.0
 HENING_DETIK = 1.6
 MAKS_DETIK = 10.0
 
-# Tinggi tetap komponen: 176px tombol + label + batang/progres (muncul saat aktif).
+# Tinggi tetap komponen: 130px tombol + label + batang/progres (muncul saat aktif) + gap ~266px.
 # Isi dibatasi overflow:hidden di mikrofon.css supaya tidak muncul scrollbar.
-TINGGI = 230
+TINGGI = 275
 
 
 @lru_cache(maxsize=1)
