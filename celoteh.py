@@ -28,6 +28,7 @@ Alur singkat:
 
 import streamlit as st
 
+from modul.backsound import pasang_backsound
 from modul.halaman import (
     halaman_beranda, halaman_cerita, halaman_daftar, halaman_kartu, halaman_selesai_kartu, halaman_tamat,
 )
@@ -60,6 +61,7 @@ def main() -> None:
     # Pengaturan guru ada di sidebar (bisa dilipat). Dijalankan lebih dulu supaya
     # nilainya sudah terbaca saat st.rerun() dipanggil dari halaman.
     pengaturan_guru()
+    pasang_backsound()
     HALAMAN[st.session_state.halaman]()
 
 

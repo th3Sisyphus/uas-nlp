@@ -37,6 +37,9 @@ export default function (component) {
   let sesi = null;
   let tunda = null;
 
+  const kabariMik = (aktif) =>
+    window.dispatchEvent(new CustomEvent("celoteh-audio", { detail: { sumber: "mik", aktif } }));
+
   const pasang = (baru) => {
     status = baru;
     akar.dataset.status = baru;
@@ -66,6 +69,7 @@ export default function (component) {
   }
 
   const bersihkan = () => {
+    kabariMik(false);
     if (!sesi) return;
     const s = sesi;
     sesi = null;
@@ -106,11 +110,13 @@ export default function (component) {
   const mulai = async () => {
     if (sesi || status !== "siap") return;
     pasang("memproses");
+    kabariMik(true);
 
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (_) {
+      kabariMik(false);
       pasang("siap");
       kirim("izin_ditolak", {});
       return;
@@ -231,5 +237,6 @@ export default function (component) {
   return () => {
     clearTimeout(tunda);
     bersihkan();
+    kabariMik(false);
   };
 }
