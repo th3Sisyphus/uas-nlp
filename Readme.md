@@ -25,16 +25,17 @@ Anak usia dini belajar bahasa paling baik lewat cerita dan pengulangan lisan, te
 
 ## Fitur Utama
 
-- **Tiga menu tema**: Cerita Rakyat (31 cerita, difilter per wilayah dan dicari judulnya), Hewan (33 kartu), Buah (32 kartu).
-- **Narator video**: klip MP4 berlatar hijau yang latarnya dibuang di peramban (canvas), enam pose (melambai, bicara, mendengar, benar, menyemangati, bingung) dengan gelembung teks untuk narasi, pertanyaan, dan umpan balik.
-- **Suara narator berintonasi**: `edge-tts` `id-ID-GadisNeural` sebagai mesin utama, cadangan otomatis `gTTS` lalu `pyttsx3` (luring).
-- **Mikrofon anak khusus**: komponen satu tombol dengan empat status (siap, mendengarkan, memproses, nonaktif), deteksi hening di sisi peramban, dengan `st.audio_input` bawaan Streamlit sebagai cadangan.
-- **Mode kartu kata (flashcard)**: tahap kenal lalu tahap ucap; setelah beberapa gangguan suara berturut-turut berpindah otomatis ke mode ketuk gambar.
-- **Jawaban lisan**: rekaman peramban ditranskripsi Google Speech Recognition (n-best + keyakinan).
+- **Tiga menu tema & tata letak wide**: Cerita Rakyat (31 cerita, difilter per wilayah dan dicari judulnya), Hewan (33 kartu), Buah (32 kartu) dengan tata letak `wide` 2 kolom di desktop (panggung gambar + narator di kiri, kontrol di kanan) serta kredit pembuat di beranda.
+- **Narator video 1:1**: klip MP4 berlatar hijau yang di-crop 1:1 (`360×360` di canvas, tampil `180×180`) dengan chroma-key di peramban, enam pose (`melambai`, `bicara`, `mendengar`, `benar`, `menyemangati`, `bingung`), selalu berada di bawah panel gambar dengan gelembung bicara berwarna status sebagai satu-satunya teks umpan balik (tanpa kartu ganda).
+- **Suara narator & pilihan suara**: `Piper` luring (`id_ID-news_tts-medium`) sebagai bawaan, plus pilihan suara `Gadis (id-ID-GadisNeural)`, `Ardi (id-ID-ArdiNeural)`, dan `Google TTS` melalui menu pop-up `🔊 Audio`, dengan cadangan otomatis `pyttsx3` (luring).
+- **Backsound & efek suara**: lima trek terpangkas (`utama`, `hitung_mundur`, `mulai`, `berhasil`, `gagal`) lewat pemutar persisten, mengecil otomatis (`ducking` 35%) saat narator berbicara, dan **auto-mute otomatis saat mikrofon aktif**.
+- **Mikrofon anak khusus**: komponen satu tombol dengan empat status (`siap`, `mendengarkan`, `memproses`, `nonaktif`), deteksi hening di sisi peramban, dengan `st.audio_input` bawaan Streamlit sebagai cadangan.
+- **Mode kartu kata (flashcard)**: tahap kenal otomatis lanjut ke tahap ucap setelah suara selesai (plus tombol lewati `"Aku siap menjawab"`), teks kata disembunyikan di awal tahap ucap dan muncul kembali saat jawaban salah; setelah beberapa gangguan suara berturut-turut berpindah otomatis ke mode ketuk gambar.
+- **Jawaban lisan**: rekaman peramban ditranskripsi Google Speech Recognition (`n-best` + keyakinan).
 - **Penilaian NLP toleran**: menerima "boaya" atau "seneng", menolak "bukan batu".
 - **Umpan balik ramah anak**: pujian, petunjuk bertingkat, kunci jawaban dibacakan pada percobaan ketiga.
 - **Penanganan gangguan suara**: rekaman hening, terpotong, tidak jelas, atau internet putus dibalas pesan ramah tanpa mengurangi kesempatan anak.
-- **Panel guru**: batas lulus, detail NLP, mode ketik tanpa mikrofon, narator pelan, mikrofon klasik, dan tabel hasil di akhir cerita.
+- **Menu audio & panel guru**: pop-up **`🔊 Audio`** di kanan atas (volume backsound, volume narator, pilihan suara narator) serta sidebar **"Untuk guru dan orang tua"** (batas lulus, detail NLP, mode ketik tanpa mikrofon, narator pelan, mikrofon klasik) dan tabel hasil di akhir cerita.
 - **Docker**: image siap pakai dengan `Dockerfile` + `docker-compose.yml`, termasuk healthcheck.
 - **Skrip demo terpisah**: `tts_demo.py`, `asr_demo.py`, `uji_narator.py`.
 
@@ -74,7 +75,8 @@ uas-nlp/
 │   ├── nlp.py                 praproses, TF-IDF, cosine similarity
 │   ├── flashcard.py           sesi kartu kata, pencocokan ucapan, pengecoh
 │   ├── tts.py                 suara narator (Piper → edge-tts → gTTS → pyttsx3), cache
-│   ├── speaker.py             komponen pemutar suara
+│   ├── speaker.py             komponen pemutar suara (volume + sinkronisasi ducking)
+│   ├── backsound.py           pemutar backsound persisten per tahap & pemicu SFX
 │   ├── asr.py                 pemeriksaan rekaman, Google ASR, pesan gangguan
 │   ├── mikrofon.py            komponen mikrofon anak
 │   ├── kuis.py                pujian, petunjuk bertingkat, kunci jawaban
@@ -94,18 +96,22 @@ uas-nlp/
 │   └── unduh_suara_piper.py   unduh model suara Piper ke aset/suara-lokal/
 ├── aset/
 │   ├── tampilan.css           gaya tampilan
+│   ├── backsound-pemutar/     HTML/CSS/JS pemutar backsound & auto-mute mikrofon
 │   ├── mikrofon/              HTML/CSS/JS komponen mikrofon anak
 │   ├── speaker/               HTML/CSS/JS komponen pemutar suara
 │   ├── narator/               klip MP4 narator per pose + pratinjau
 │   ├── suara-lokal/           model Piper (.onnx), diunduh lewat skrip, tidak ikut git
 │   ├── gambar/                (rencana) gambar flashcard
 │   └── model3d/               (rencana) berkas .glb animasi 3D
-├── static/                    klip MP4 disajikan Streamlit lewat /app/static/...
+├── static/                    klip MP4 narator & MP3 backsound (/app/static/...)
+│   └── backsound/             trek terpangkas (utama, mulai, hitung_mundur, gagal, berhasil)
 ├── pengujian/
 │   ├── uji_sistem.py          evaluasi NLP + uji unit
 │   ├── pratinjau_mikrofon.py  halaman uji komponen mikrofon
 │   └── pratinjau_speaker.py   halaman uji komponen speaker
-├── docs/                      riset, keputusan teknis, sketsa UI, aturan
+├── docs/                      riset, keputusan teknis, sketsa UI, aturan, laporan, penjelasan fitur
+│   ├── penjelasan-fitur.md    penjelasan tiap fitur lengkap dengan penggalan kode
+│   └── laporan/pembaruan-laporan-v4.md  ringkasan pembaruan laporan versi 4
 ├── .streamlit/config.toml     tema terang + static serving video narator
 ├── ReadMe.txt                 berkas teks untuk pengumpulan
 └── Readme.md
@@ -190,10 +196,12 @@ Peramban terbuka di <http://localhost:8501>. Izinkan akses mikrofon saat diminta
 2. Cerita Rakyat: saring per wilayah atau cari judul, lalu pilih cerita (atau **Kejutkan aku!** untuk acak).
 3. Narator membacakan adegan lalu bertanya; anak menjawab lewat mikrofon (atau mengetik bila guru mengaktifkannya).
 4. Jawaban dinilai; benar lanjut, salah mendapat petunjuk bertingkat, percobaan ketiga membacakan kunci jawaban.
-5. Hewan/Buah: narator mengenalkan kata, anak menirukan; setelah beberapa gangguan suara berganti ke mode ketuk gambar.
+5. Hewan/Buah: narator mengenalkan kata di bawah kartu lalu otomatis masuk ke tahap ucap (atau tekan **Aku siap menjawab** untuk lewati); kata disembunyikan sampai anak salah menjawab, dan setelah beberapa gangguan suara berganti ke mode ketuk gambar.
 6. Halaman **Tamat/Selesai** menampilkan stiker dan catatan untuk guru.
 
-**Panel "Untuk guru dan orang tua" (sidebar):** batas lulus kecocokan, tampilkan detail NLP, ketik jawaban tanpa mikrofon, suara narator lebih pelan, mikrofon klasik (`st.audio_input`).
+**Menu `🔊 Audio` (kanan atas) & Panel "Untuk guru dan orang tua" (sidebar):**
+- Pop-up **`🔊 Audio`**: volume backsound, volume narator, dan pilihan suara narator (`Piper`, `Gadis`, `Ardi`, `Google TTS`).
+- Sidebar guru: batas lulus kecocokan, tampilkan detail NLP, ketik jawaban tanpa mikrofon, suara narator lebih pelan, mikrofon klasik (`st.audio_input`).
 
 **Demo terpisah:**
 
@@ -235,7 +243,7 @@ Hasil `python pengujian/uji_sistem.py` (ambang 0,75, bobot kata 0,6):
 | B bersih, 2.896 butir | 0,286 | 1,000 | 1,000 |
 | B berderau (salah ejaan), 2.388 butir | 0,016 | 0,895 | 0,871 |
 
-Uji unit: 49 dari 49 lulus; derau satu huruf terklasifikasi benar 90,8%. Data uji ditulis/dibuat pembuat sistem, bukan rekaman suara anak sungguhan; penjelasan lengkap ada di `docs/laporan/Laporan_Celoteh.pdf`.
+Uji unit: 52 dari 52 lulus; derau satu huruf terklasifikasi benar 90,8%. Data uji ditulis/dibuat pembuat sistem, bukan rekaman suara anak sungguhan; penjelasan lengkap ada di `docs/laporan/Laporan_Celoteh.pdf` dan pembaruan terbaru di `docs/laporan/pembaruan-laporan-v4.md`.
 
 ## Cara Kerja Penilaian Jawaban
 
@@ -282,6 +290,7 @@ Belum diimplementasikan; folder pendukung sudah disiapkan (`.gitkeep`).
 | 1.2 | Menu tema, mode flashcard + ketuk gambar, 31 cerita + 65 kartu, narator video, mikrofon/speaker kustom, Docker |
 | 1.3 | Ganti nama brand menjadi Celoteh |
 | 1.4 | Piper TTS luring sebagai mesin pertama, skrip unduh model, dukungan `uv` |
+| 1.5 | Tata letak wide 2 kolom, narator 1:1 center-crop, alur flashcard auto-lanjut & sembunyi kata, hapus duplikat pesan hasil, kredit beranda, backsound 5 trek + auto-mute mikrofon, menu `🔊 Audio` (volume & pilihan suara narator) |
 
 ## Anggota Kelompok
 
