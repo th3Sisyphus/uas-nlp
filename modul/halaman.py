@@ -293,12 +293,17 @@ def halaman_tamat() -> None:
 # ---- Flashcard kata: tema hewan dan buah -------------------------------------
 
 
-def tahap_kenal(kartu: dict) -> None:
-    narator_cerita("melambai", f"Halo! Ini {kartu['kata']}.", 2.0)
-    kertas(f'<div class="kartu-kata">{gambar_kartu(kartu)}'
-           f'<p class="kata-besar">{html.escape(kartu["kata"])}</p></div>')
-    putar_suara(kartu["kalimat"])
-    st.button("Aku mau bilang!", key="tombol_mau_bilang", type="primary", width="stretch", on_click=ke_ucap)
+def _panel_kartu(kartu: dict, tampilkan_kata: bool = True) -> None:
+    kata_html = f'<p class="kata-besar">{html.escape(kartu["kata"])}</p>' if tampilkan_kata else ""
+    kertas(f'<div class="kartu-kata">{gambar_kartu(kartu)}{kata_html}</div>')
+
+
+def tahap_kenal(kartu: dict, panggung, kontrol) -> None:
+    with panggung:
+        narator_cerita("melambai", f"Halo! Ini {kartu['kata']}.", 2.0)
+    with kontrol:
+        putar_suara(kartu["kalimat"])
+        st.button("Aku mau bilang!", key="tombol_mau_bilang", type="primary", width="stretch", on_click=ke_ucap)
 
 
 def ketuk_gambar(kartu: dict, semua: list[dict]) -> None:
@@ -313,65 +318,78 @@ def ketuk_gambar(kartu: dict, semua: list[dict]) -> None:
                       args=([kandidat["kata"]],))
 
 
-def tahap_ucap(kartu: dict, semua: list[dict]) -> None:
+def tahap_ucap(kartu: dict, semua: list[dict], panggung, kontrol) -> None:
     s = st.session_state
     if s.balasan:
         pose = {"benar": "benar", "hampir": "menyemangati"}.get(s.balasan["jenis"], "bingung")
-        narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
+        teks_narator = s.balasan["pesan"]
         teks_suara = s.balasan["pesan"]
     else:
-        narator_cerita("mendengar", f"Ayo bilang, {kartu['kata']}!", perkirakan_durasi(f"Ayo bilang, {kartu['kata']}!"))
-        teks_suara = f"Ayo bilang, {kartu['kata']}!"
+        pose = "mendengar"
+        teks_narator = f"Ayo bilang, {kartu['kata']}!"
+        teks_suara = teks_narator
+
+    with panggung:
+        narator_cerita(pose, teks_narator, perkirakan_durasi(teks_narator))
 
     if s.gangguan >= MAKS_GANGGUAN_SUARA:
-        putar_suara(teks_suara)
+        with kontrol:
+            putar_suara(teks_suara)
         ketuk_gambar(kartu, semua)
         return
 
-    # Satu baris: speaker dan mikrofon berdampingan, sama seperti tahap_tanya.
-    kunci_mik = f"ucap_{s.no_kartu}_{s.nonce_mic}"
-    kolom_suara, kolom_mik = st.columns(2, gap="medium")
-    with kolom_suara:
-        siap = _narasi_selesai(kunci_mik, putar_suara(teks_suara))
-    rekam = _mikrofon_klasik if s.mikrofon_klasik else perekam
-    with kolom_mik:
-        _dengar(kunci_mik, 0.0 if siap else -1.0, rekam, tangani_rekaman_kartu)
+    with kontrol:
+        # Satu baris: speaker dan mikrofon berdampingan, sama seperti tahap_tanya.
+        kunci_mik = f"ucap_{s.no_kartu}_{s.nonce_mic}"
+        kolom_suara, kolom_mik = st.columns(2, gap="small")
+        with kolom_suara:
+            siap = _narasi_selesai(kunci_mik, putar_suara(teks_suara))
+        rekam = _mikrofon_klasik if s.mikrofon_klasik else perekam
+        with kolom_mik:
+            _dengar(kunci_mik, 0.0 if siap else -1.0, rekam, tangani_rekaman_kartu)
 
-    if s.atur_ketik:
-        teks = st.text_input("Jawaban anak", key=f"ketik_kartu_{s.no_kartu}_{s.nonce_mic}")
-        if st.button("Kirim jawaban", key="tombol_kirim_kartu") and teks.strip():
-            proses_kata([teks.strip()])
-            st.rerun()
+        if s.atur_ketik:
+            teks = st.text_input("Jawaban anak", key=f"ketik_kartu_{s.no_kartu}_{s.nonce_mic}")
+            if st.button("Kirim jawaban", key="tombol_kirim_kartu") and teks.strip():
+                proses_kata([teks.strip()])
+                st.rerun()
 
-    st.button("Dengar lagi", key="tombol_dengar_lagi", width="stretch", on_click=ke_ucap)
+        st.button("Dengar lagi", key="tombol_dengar_lagi", width="stretch", on_click=ke_ucap)
 
 
-def tahap_hasil_kartu(kartu: dict) -> None:
+def tahap_hasil_kartu(kartu: dict, panggung, kontrol) -> None:
     s = st.session_state
     pose = {"benar": "benar", "hampir": "menyemangati"}.get(s.balasan["jenis"], "bingung")
-    narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
-    kartu_balasan(s.balasan)
-    putar_suara(s.balasan["pesan"])
-    st.button("Kartu berikutnya", key="tombol_kartu_lanjut", type="primary", width="stretch",
-              on_click=kartu_berikutnya)
+    with panggung:
+        narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
+    with kontrol:
+        kartu_balasan(s.balasan)
+        putar_suara(s.balasan["pesan"])
+        st.button("Kartu berikutnya", key="tombol_kartu_lanjut", type="primary", width="stretch",
+                  on_click=kartu_berikutnya)
 
 
 def halaman_kartu() -> None:
     s = st.session_state
     kartu = kartu_aktif()
-    kiri, kanan = st.columns([4, 1], vertical_alignment="center")
+    kiri, kanan = st.columns([5, 1], vertical_alignment="center")
     with kiri:
         st.html(f'<p class="anak-judul" style="text-align:left">Kartu {s.no_kartu + 1} '
                 f'dari {len(s.sesi_kartu)}</p>')
     with kanan:
         st.button("Selesai", key="tombol_selesai_kartu", width="stretch", on_click=ke_beranda)
 
+    panggung, kontrol = st.columns([1.6, 1], gap="large")
+    tampilkan_kata = s.tahap_kartu != "ucap" or s.percobaan > 0
+    with panggung:
+        _panel_kartu(kartu, tampilkan_kata=tampilkan_kata)
+
     if s.tahap_kartu == "kenal":
-        tahap_kenal(kartu)
+        tahap_kenal(kartu, panggung, kontrol)
     elif s.tahap_kartu == "ucap":
-        tahap_ucap(kartu, s.sesi_kartu)
+        tahap_ucap(kartu, s.sesi_kartu, panggung, kontrol)
     else:
-        tahap_hasil_kartu(kartu)
+        tahap_hasil_kartu(kartu, panggung, kontrol)
 
 
 def halaman_selesai_kartu() -> None:
