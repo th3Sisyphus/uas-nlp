@@ -164,83 +164,96 @@ def narator_cerita(keadaan: str, teks: str = "", durasi_bicara: float = 0.0) -> 
                         unsafe_allow_html=True)
 
 
-def tahap_dengar(cerita: dict, adegan: dict) -> None:
+def tahap_dengar(cerita: dict, adegan: dict, panggung, kontrol) -> None:
     """Narasi pembuka. Saat ini hanya speaker yang tampil, mikrofon belum muncul."""
-    narator_cerita("bicara", adegan["narasi"], perkirakan_durasi(adegan["narasi"]))
-    if putar_suara(adegan["narasi"]) == "selesai":
-        # Narasi habis (atau tidak dapat diputar): langsung ke pertanyaan tanpa
-        # menunggu anak menekan tombol.
-        ke_pertanyaan()
-        st.rerun()
-    st.button("Aku siap menjawab", key="tombol_siap", type="primary", width="stretch", on_click=ke_pertanyaan)
+    with panggung:
+        narator_cerita("bicara", adegan["narasi"], perkirakan_durasi(adegan["narasi"]))
+    with kontrol:
+        if putar_suara(adegan["narasi"]) == "selesai":
+            # Narasi habis (atau tidak dapat diputar): langsung ke pertanyaan tanpa
+            # menunggu anak menekan tombol.
+            ke_pertanyaan()
+            st.rerun()
+        st.button("Aku siap menjawab", key="tombol_siap", type="primary", width="stretch", on_click=ke_pertanyaan)
 
 
-def tahap_tanya(cerita: dict, adegan: dict) -> None:
+def tahap_tanya(cerita: dict, adegan: dict, panggung, kontrol) -> None:
     s = st.session_state
     balasan = s.balasan
 
     if balasan:
         pose = {"benar": "benar", "hampir": "menyemangati"}.get(balasan["jenis"], "bingung")
-        narator_cerita(pose, balasan["pesan"], perkirakan_durasi(balasan["pesan"]))
-        kartu_banding(balasan, adegan, tampilkan_kunci=False)
-        panel_detail_nlp(balasan)
+        teks_narator = balasan["pesan"]
         teks_suara = balasan["pesan"]
     else:
-        narator_cerita("mendengar", adegan["tanya"], perkirakan_durasi(adegan["tanya"]))
+        pose = "mendengar"
+        teks_narator = adegan["tanya"]
         teks_suara = adegan["tanya"]
 
-    # Satu baris: speaker dan mikrofon berdampingan, keduanya selebar kolom.
-    # Mikrofon mulai "nonaktif" (menunggu) dan baru terbuka setelah suara habis.
-    kunci_mik = f"tanya_{s.kode}_{s.indeks}_{s.nonce_mic}"
-    kolom_suara, kolom_mik = st.columns(2, gap="medium")
-    with kolom_suara:
-        siap = _narasi_selesai(kunci_mik, putar_suara(teks_suara))
-    rekam = _mikrofon_klasik if s.mikrofon_klasik else perekam
-    with kolom_mik:
-        # Hasil rekaman SELALU dibaca, walau narasi baru saja selesai di rerun lain.
-        # Selama narasi berjalan, mikrofon tetap terkunci (nonaktif) tanpa tunda,
-        # lalu terbuka pada rerun ketika latch _narasi_selesai sudah bernilai True.
-        _dengar(kunci_mik, 0.0 if siap else -1.0, rekam, tangani_rekaman)
+    with panggung:
+        narator_cerita(pose, teks_narator, perkirakan_durasi(teks_narator))
 
-    if s.atur_ketik:
-        teks = st.text_input("Jawaban anak", key=f"ketik_{s.kode}_{s.indeks}_{s.nonce_mic}")
-        if st.button("Kirim jawaban", key="tombol_kirim") and teks.strip():
-            proses_teks([teks.strip()])
-            st.rerun()
+    with kontrol:
+        # Satu baris: speaker dan mikrofon berdampingan, keduanya selebar kolom.
+        # Mikrofon mulai "nonaktif" (menunggu) dan baru terbuka setelah suara habis.
+        kunci_mik = f"tanya_{s.kode}_{s.indeks}_{s.nonce_mic}"
+        kolom_suara, kolom_mik = st.columns(2, gap="small")
+        with kolom_suara:
+            siap = _narasi_selesai(kunci_mik, putar_suara(teks_suara))
+        rekam = _mikrofon_klasik if s.mikrofon_klasik else perekam
+        with kolom_mik:
+            # Hasil rekaman SELALU dibaca, walau narasi baru saja selesai di rerun lain.
+            # Selama narasi berjalan, mikrofon tetap terkunci (nonaktif) tanpa tunda,
+            # lalu terbuka pada rerun ketika latch _narasi_selesai sudah bernilai True.
+            _dengar(kunci_mik, 0.0 if siap else -1.0, rekam, tangani_rekaman)
 
-    if balasan and balasan["jenis"] != "ulang":
-        with st.expander("Dengar pertanyaannya lagi"):
-            st.html(f'<p class="kecil">{html.escape(adegan["tanya"])}</p>')
-            putar_suara(adegan["tanya"], autoplay=False, kunci="ulang")
+        if balasan:
+            kartu_banding(balasan, adegan, tampilkan_kunci=False)
+            panel_detail_nlp(balasan)
 
-    if s.gangguan >= MAKS_GANGGUAN_SUARA:
-        st.button("Lewati pertanyaan ini", key="tombol_lewati", width="stretch", on_click=lewati_pertanyaan)
+        if s.atur_ketik:
+            teks = st.text_input("Jawaban anak", key=f"ketik_{s.kode}_{s.indeks}_{s.nonce_mic}")
+            if st.button("Kirim jawaban", key="tombol_kirim") and teks.strip():
+                proses_teks([teks.strip()])
+                st.rerun()
+
+        if balasan and balasan["jenis"] != "ulang":
+            with st.expander("Dengar pertanyaannya lagi"):
+                st.html(f'<p class="kecil">{html.escape(adegan["tanya"])}</p>')
+                putar_suara(adegan["tanya"], autoplay=False, kunci="ulang")
+
+        if s.gangguan >= MAKS_GANGGUAN_SUARA:
+            st.button("Lewati pertanyaan ini", key="tombol_lewati", width="stretch", on_click=lewati_pertanyaan)
 
 
-def tahap_hasil(cerita: dict, adegan: dict) -> None:
+def tahap_hasil(cerita: dict, adegan: dict, panggung, kontrol) -> None:
     s = st.session_state
     pose = {"benar": "benar", "hampir": "menyemangati"}.get(s.balasan["jenis"], "bingung")
-    narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
-    kartu_balasan(s.balasan)
-    kartu_banding(s.balasan, adegan, tampilkan_kunci=True)
-    panel_detail_nlp(s.balasan)
-    putar_suara(s.balasan["pesan"])
-    akhir = s.indeks + 1 >= len(cerita["adegan"])
-    st.button("Lihat stikerku" if akhir else "Lanjut cerita", key="tombol_lanjut", type="primary",
-              width="stretch", on_click=ke_adegan_berikutnya)
+    with panggung:
+        narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
+    with kontrol:
+        kartu_balasan(s.balasan)
+        kartu_banding(s.balasan, adegan, tampilkan_kunci=True)
+        panel_detail_nlp(s.balasan)
+        putar_suara(s.balasan["pesan"])
+        akhir = s.indeks + 1 >= len(cerita["adegan"])
+        st.button("Lihat stikerku" if akhir else "Lanjut cerita", key="tombol_lanjut", type="primary",
+                  width="stretch", on_click=ke_adegan_berikutnya)
 
 
 def halaman_cerita() -> None:
     s = st.session_state
-    kiri, kanan = st.columns([4, 1], vertical_alignment="center")
+    kiri, kanan = st.columns([5, 1], vertical_alignment="center")
     with kiri:
         papan_stiker()
     with kanan:
         st.button("Ganti cerita", key="tombol_ganti", width="stretch", on_click=ke_daftar)
 
-    st.html(gambar_adegan(s.kode, s.indeks))
+    panggung, kontrol = st.columns([1.6, 1], gap="large")
+    with panggung:
+        st.html(gambar_adegan(s.kode, s.indeks))
     tahap = {"dengar": tahap_dengar, "tanya": tahap_tanya, "hasil": tahap_hasil}[s.tahap]
-    tahap(CERITA[s.kode], adegan_aktif())
+    tahap(CERITA[s.kode], adegan_aktif(), panggung, kontrol)
 
 
 def halaman_tamat() -> None:
