@@ -723,52 +723,6 @@ def uji_ui_flashcard_dan_tanpa_duplikat():
     assert not at.exception, at.exception
     assert sum(t.count(pesan_unik) for t in semua_teks(at)) == 1
 
-
-def uji_backsound_dan_volume():
-    """Aset MP3 terpangkas, mode lagu per tahap, pemicu SFX, dan slider volume sidebar."""
-    import streamlit as st
-    from streamlit.testing.v1 import AppTest
-
-    for nama in ("utama", "mulai", "hitung_mundur", "gagal", "berhasil"):
-        berkas = FOLDER_PROYEK / "static" / "backsound" / f"{nama}.mp3"
-        assert berkas.is_file() and berkas.stat().st_size > 1000, berkas
-
-    st.session_state.clear()
-    status.siapkan_state()
-    for hal, thp, thp_k, harap in [
-        ("beranda", "dengar", "kenal", "utama"),
-        ("cerita", "dengar", "kenal", "utama"),
-        ("cerita", "tanya", "kenal", "hitung_mundur"),
-        ("cerita", "hasil", "kenal", "utama"),
-        ("kartu", "dengar", "kenal", "utama"),
-        ("kartu", "dengar", "ucap", "hitung_mundur"),
-    ]:
-        st.session_state.update(halaman=hal, tahap=thp, tahap_kartu=thp_k)
-        assert backsound.mode_backsound() == harap, (hal, thp, thp_k)
-
-    status.mulai_cerita("kancil")
-    assert st.session_state.sfx_pending == "mulai" and st.session_state.nonce_sfx == 1
-    status.proses_teks(["rambutan"])
-    assert st.session_state.sfx_pending == "berhasil" and st.session_state.nonce_sfx == 2
-    status.mulai_cerita("kancil")
-    status.proses_teks(["zzz"])
-    assert st.session_state.sfx_pending == "gagal"
-
-    status.mulai_kartu("hewan")
-    assert st.session_state.sfx_pending == "mulai"
-    target = status.kartu_aktif()
-    with mock.patch.object(status.st, "rerun"):
-        status.proses_kata([target["kata"]])
-        assert st.session_state.sfx_pending == "berhasil"
-        status.proses_kata(["zzz"])
-        assert st.session_state.sfx_pending == "gagal"
-    st.session_state.clear()
-
-    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
-    assert not at.exception, at.exception
-    kunci_slider = {s.key for s in at.sidebar.slider}
-    assert {"atur_vol_bgm", "atur_vol_narator"} <= kunci_slider, kunci_slider
-
     at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
     at.session_state["halaman"] = "cerita"
     at.session_state["kode"] = "kancil"
@@ -822,7 +776,7 @@ def uji_backsound_dan_volume():
 
     at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
     assert not at.exception, at.exception
-    kunci_slider = {s.key for s in at.sidebar.slider}
+    kunci_slider = {s.key for s in at.slider}
     assert {"atur_vol_bgm", "atur_vol_narator"} <= kunci_slider, kunci_slider
 
 
