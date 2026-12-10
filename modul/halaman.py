@@ -12,7 +12,7 @@ import streamlit as st
 from modul.daftar import potong_halaman, saring
 from modul.flashcard import gambar_kartu, pengecoh
 from modul.ilustrasi import gambar_adegan
-from modul.komponen import judul_balok, kartu_balasan, kartu_banding, kertas, panel_detail_nlp, papan_stiker
+from modul.komponen import judul_balok, kartu_banding, kertas, panel_detail_nlp, papan_stiker
 from modul.konfigurasi import MAKS_GANGGUAN_SUARA
 from modul.korpus import CERITA, FLASHCARD
 from modul.mikrofon import perekam, perkirakan_durasi
@@ -147,7 +147,7 @@ def _dengar(kunci: str, tunda_detik: float, rekam, tangani) -> bool:
     return True
 
 
-def narator_cerita(keadaan: str, teks: str = "", durasi_bicara: float = 0.0) -> None:
+def narator_cerita(keadaan: str, teks: str = "", durasi_bicara: float = 0.0, status: str = "") -> None:
     """Narator video beserta gelembung bicaranya.
 
     Video berlatar hijau digambar ke canvas dengan latar dibuang (narator_video.py),
@@ -155,12 +155,13 @@ def narator_cerita(keadaan: str, teks: str = "", durasi_bicara: float = 0.0) -> 
     Gelembung adalah satu-satunya tempat teks narasi, pertanyaan, dan ajakan,
     supaya tidak ada teks ganda.
     """
+    kelas = f" {status}" if status in {"benar", "hampir", "salah", "kunci", "ulang"} else ""
     kiri, kanan = st.columns([1, 2.1], vertical_alignment="center", gap="small")
     with kiri:
         tampilkan_narator(keadaan, lebar=180)
     with kanan:
         if teks.strip():
-            st.markdown(f'<div class="gelembung narator-teks"><p>{html.escape(teks.strip())}</p></div>',
+            st.markdown(f'<div class="gelembung narator-teks{kelas}"><p>{html.escape(teks.strip())}</p></div>',
                         unsafe_allow_html=True)
 
 
@@ -191,7 +192,8 @@ def tahap_tanya(cerita: dict, adegan: dict, panggung, kontrol) -> None:
         teks_suara = adegan["tanya"]
 
     with panggung:
-        narator_cerita(pose, teks_narator, perkirakan_durasi(teks_narator))
+        narator_cerita(pose, teks_narator, perkirakan_durasi(teks_narator),
+                       status=balasan["jenis"] if balasan else "")
 
     with kontrol:
         # Satu baris: speaker dan mikrofon berdampingan, keduanya selebar kolom.
@@ -230,9 +232,9 @@ def tahap_hasil(cerita: dict, adegan: dict, panggung, kontrol) -> None:
     s = st.session_state
     pose = {"benar": "benar", "hampir": "menyemangati"}.get(s.balasan["jenis"], "bingung")
     with panggung:
-        narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
+        narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]),
+                       status=s.balasan["jenis"])
     with kontrol:
-        kartu_balasan(s.balasan)
         kartu_banding(s.balasan, adegan, tampilkan_kunci=True)
         panel_detail_nlp(s.balasan)
         putar_suara(s.balasan["pesan"])
@@ -332,7 +334,8 @@ def tahap_ucap(kartu: dict, semua: list[dict], panggung, kontrol) -> None:
         teks_suara = teks_narator
 
     with panggung:
-        narator_cerita(pose, teks_narator, perkirakan_durasi(teks_narator))
+        narator_cerita(pose, teks_narator, perkirakan_durasi(teks_narator),
+                       status=s.balasan["jenis"] if s.balasan else "")
 
     if s.gangguan >= MAKS_GANGGUAN_SUARA:
         with kontrol:
@@ -363,9 +366,9 @@ def tahap_hasil_kartu(kartu: dict, panggung, kontrol) -> None:
     s = st.session_state
     pose = {"benar": "benar", "hampir": "menyemangati"}.get(s.balasan["jenis"], "bingung")
     with panggung:
-        narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]))
+        narator_cerita(pose, s.balasan["pesan"], perkirakan_durasi(s.balasan["pesan"]),
+                       status=s.balasan["jenis"])
     with kontrol:
-        kartu_balasan(s.balasan)
         putar_suara(s.balasan["pesan"])
         st.button("Kartu berikutnya", key="tombol_kartu_lanjut", type="primary", width="stretch",
                   on_click=kartu_berikutnya)

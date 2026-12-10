@@ -126,11 +126,6 @@ header[data-testid="stHeader"], #MainMenu, footer,
 audio { width:100%; height:48px; }
 
 /* Umpan balik */
-.balas { display:flex; gap:.9rem; align-items:flex-start; }
-.balas .ikon { font-size:52px; line-height:1; }
-.balas p { font-size:clamp(1.2rem,3vw,1.5rem); font-weight:700; line-height:1.4; margin:0; }
-.balas.benar { background:#D3FFD9; } .balas.hampir { background:#FFF1B3; }
-.balas.salah { background:#FFE0E6; } .balas.kunci { background:#E2E6FF; } .balas.ulang { background:#DFF3FF; }
 .banding { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
 .banding .sisi { border:3px solid var(--tinta); border-radius:16px; padding:.6rem .85rem; background:#fff; }
 .banding .judul-sisi { font-size:1rem; margin:0; }
@@ -150,6 +145,8 @@ audio { width:100%; height:48px; }
 
 /* Gelembung bicara narator: teksnya satu-satunya sumber narasi di layar. */
 .gelembung { position:relative; background:#fff; border:3px solid var(--tinta); border-radius:16px; padding:10px 14px; }
+.gelembung.benar { background:#D3FFD9; } .gelembung.hampir { background:#FFF1B3; }
+.gelembung.salah { background:#FFE0E6; } .gelembung.kunci { background:#E2E6FF; } .gelembung.ulang { background:#DFF3FF; }
 .gelembung p { margin:0; font-size:24px; line-height:1.3; font-weight:600; color:var(--tinta); overflow-wrap:anywhere; }
 
 /* Panel guru */[data-testid="stExpander"] { background:#fff; border:3px solid var(--tinta); border-radius:16px; margin-top:1.4rem; color:var(--tinta); }

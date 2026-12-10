@@ -54,12 +54,6 @@ def papan_stiker() -> None:
     st.html(f'<div class="papan" aria-label="Adegan {s.indeks + 1} dari {jumlah}">{"".join(slot)}</div>')
 
 
-def kartu_balasan(balasan: dict) -> None:
-    ikon = {"benar": "🌟", "hampir": "💪", "salah": "🤔", "kunci": "💡", "ulang": "🎤"}[balasan["jenis"]]
-    kertas(f'<span class="ikon" aria-hidden="true">{ikon}</span><p>{html.escape(balasan["pesan"])}</p>',
-           f'balas {balasan["jenis"]}')
-
-
 def kartu_banding(balasan: dict, adegan: dict, tampilkan_kunci: bool) -> None:
     """Umpan balik utama: jawaban anak dibandingkan dengan jawaban sebenarnya dari sistem."""
     if not balasan.get("dengar"):

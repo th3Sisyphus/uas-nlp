@@ -671,6 +671,66 @@ def uji_asap_flashcard():
     assert at.session_state["no_kartu"] == 2
 
 
+def uji_ui_flashcard_dan_tanpa_duplikat():
+    """Auto-lanjut flashcard, kata ucap tersembunyi sampai salah, dan pesan hasil tanpa duplikat."""
+    from streamlit.testing.v1 import AppTest
+    import modul.halaman as halaman
+
+    def semua_teks(at_app) -> list[str]:
+        return [e.value for e in list(at_app.markdown) + list(at_app.get("html"))]
+
+    # 1. Tahap kenal auto-lanjut ke ucap saat putar_suara mengembalikan "selesai".
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
+    at.session_state["halaman"] = "kartu"
+    at.session_state["tema_kartu"] = "hewan"
+    at.session_state["sesi_kartu"] = korpus.FLASHCARD["hewan"]["kartu"][:konfigurasi.JUMLAH_KARTU_SESI]
+    at.session_state["no_kartu"] = 0
+    at.session_state["tahap_kartu"] = "kenal"
+    with mock.patch.object(halaman, "putar_suara", return_value="selesai"):
+        at.run()
+    assert not at.exception, at.exception
+    assert at.session_state["tahap_kartu"] == "ucap"
+
+    # 2. Tahap ucap sembunyikan kata-besar saat percobaan=0, munculkan saat percobaan>=1.
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
+    at.session_state["halaman"] = "kartu"
+    at.session_state["tema_kartu"] = "hewan"
+    at.session_state["sesi_kartu"] = korpus.FLASHCARD["hewan"]["kartu"][:konfigurasi.JUMLAH_KARTU_SESI]
+    at.session_state["no_kartu"] = 0
+    at.session_state["tahap_kartu"] = "ucap"
+    at.session_state["atur_ketik"] = True
+    at.run()
+    assert not any('<p class="kata-besar">' in t for t in semua_teks(at)), "kata-besar harus sembunyi di awal ucap"
+    at.text_input(key=f"ketik_kartu_0_{at.session_state['nonce_mic']}").set_value("zzz").run()
+    at.button(key="tombol_kirim_kartu").click().run()
+    assert not at.exception, at.exception
+    assert at.session_state["percobaan"] == 1
+    assert any('<p class="kata-besar">' in t for t in semua_teks(at)), "kata-besar harus muncul setelah salah"
+
+    # 3. Pesan hasil muncul tepat satu kali (hanya di gelembung narator) pada flashcard dan cerita.
+    pesan_unik = "Wah, pintar sekali! Ini memang uji-unik."
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
+    at.session_state["halaman"] = "kartu"
+    at.session_state["tema_kartu"] = "hewan"
+    at.session_state["sesi_kartu"] = korpus.FLASHCARD["hewan"]["kartu"][:konfigurasi.JUMLAH_KARTU_SESI]
+    at.session_state["no_kartu"] = 0
+    at.session_state["tahap_kartu"] = "hasil"
+    at.session_state["balasan"] = {"jenis": "benar", "pesan": pesan_unik, "dengar": "kucing", "hasil": None}
+    at.run()
+    assert not at.exception, at.exception
+    assert sum(t.count(pesan_unik) for t in semua_teks(at)) == 1
+
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
+    at.session_state["halaman"] = "cerita"
+    at.session_state["kode"] = "kancil"
+    at.session_state["indeks"] = 0
+    at.session_state["tahap"] = "hasil"
+    at.session_state["balasan"] = {"jenis": "benar", "pesan": pesan_unik, "dengar": "rambutan", "hasil": None}
+    at.run()
+    assert not at.exception, at.exception
+    assert sum(t.count(pesan_unik) for t in semua_teks(at)) == 1
+
+
 def jalankan_uji() -> bool:
     """Menjalankan semua fungsi uji_* di berkas ini dan mencetak ringkasannya."""
     daftar = [(nama, f) for nama, f in globals().items() if nama.startswith("uji_") and callable(f)]
