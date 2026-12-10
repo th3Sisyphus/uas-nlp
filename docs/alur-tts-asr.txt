@@ -1,0 +1,206 @@
+================================================================================
+ALUR NLP UNTUK TTS (TEXT-TO-SPEECH) DAN ASR (AUTOMATIC SPEECH RECOGNITION)
+Aplikasi: Celoteh (Panggung Dongeng Nusantara)
+================================================================================
+
+Dokumen ini menjelaskan alur lengkap pemrosesan suara keluar (TTS) dan suara
+masuk (ASR) beserta hubungannya dengan modul penilaian NLP dan keputusan kuis.
+
+
+--------------------------------------------------------------------------------
+1. ALUR TTS (TEXT-TO-SPEECH) - modul/tts.py & modul/speaker.py
+--------------------------------------------------------------------------------
+
+Ringkasan alur:
+
+  [teks narasi / pertanyaan / balasan]
+                 |
+                 v
+           putar_suara()
+                 |
+                 v
+           buat_suara(teks, pelan)
+                 |
+                 +---> 1. _suara_piper()   [luring, WAV, model ONNX lokal]
+                 |          (gagal / model belum ada)
+                 +---> 2. _suara_edge()    [daring, MP3, id-ID-GadisNeural]
+                 |          (gagal / tidak ada internet)
+                 +---> 3. _suara_gtts()    [daring, MP3, bahasa "id"]
+                 |          (gagal)
+                 +---> 4. _suara_pyttsx3() [luring, WAV, suara sistem OS]
+                 |
+                 v
+        (data_audio, format_audio)
+                 |
+        +--------+--------+
+        |                 |
+   data is None      data tersedia
+        |                 |
+        v                 v
+  st.caption(...)   tampilkan_speaker() -> komponen speaker di peramban
+
+
+Rincian tiap tahap TTS:
+
+1. Pengaturan kecepatan & kunci pemutar (putar_suara)
+   - Mengambil `atur_pelan` (boolean) dan `nonce_suara` (integer) dari
+     `st.session_state`.
+   - `nonce_suara` naik setiap kali jawaban diproses agar kalimat yang sama
+     tetap dirender sebagai komponen baru dan bisa diputar ulang otomatis.
+
+2. Mesin utama: Piper (_suara_piper) - Luring, seragam lintas OS
+   - Mengecek keberadaan berkas model `BERKAS_SUARA_PIPER`
+     (`aset/suara-lokal/id_ID-news_tts-medium.onnx`).
+   - Memuat model sekali per sesi lewat `_muat_piper()` dengan
+     `@st.cache_resource` agar berkas ~60 MB tidak dibaca ulang dari disk.
+   - Jika `pelan=True`, memakai `SynthesisConfig(length_scale=1.18)` supaya
+     tempo bicara lebih lambat.
+   - Menyintesis teks ke format WAV di memori (`io.BytesIO` + `wave.open`)
+     dan mengembalikan `(bytes, "audio/wav")`.
+
+3. Cadangan 1: edge-tts (_suara_edge) - Daring0
+   - Memakai suara saraf `SUARA_TTS = "id-ID-GadisNeural"` dengan batas waktu
+     `BATAS_WAKTU_TTS = 10` detik.
+   - Jika `pelan=True`, `rate` disetel `"-15%"` (normal `"+0%"`).
+   - Mengembalikan `(bytes, "audio/mpeg")`.
+
+4. Cadangan 2: gTTS (_suara_gtts) - Daring
+   - Memakai Google Translate TTS bahasa `BAHASA_TTS = "id"` dengan
+     `slow=pelan` dan `lang_check=False`.
+   - Mengembalikan `(bytes, "audio/mpeg")`.
+
+5. Cadangan 3: pyttsx3 (_suara_pyttsx3) - Luring darurat
+   - Menginisialisasi driver suara sistem OS (pada Windows memanggil
+     `pythoncom.CoInitialize()`), memilih suara yang mengandung `"indones"`,
+     `rate=150`, menulis ke berkas `.wav` sementara lalu membaca bytes-nya.
+   - Kualitas bergantung pada paket suara yang terpasang di OS.
+
+6. Caching & penanganan galat
+   - `_suara_piper`, `_suara_edge`, dan `_suara_gtts` memakai
+     `@st.cache_data(show_spinner=False, max_entries=300)` agar kalimat yang
+     sama tidak disintesis ulang.
+   - Ketiga fungsi tersebut sengaja melempar exception saat gagal supaya
+     `st.cache_data` tidak menyimpan kegagalan, lalu `buat_suara()` menangkapnya
+     dan pindah ke mesin berikutnya.
+   - Jika semua mesin gagal (`data is None`), teks tetap tampil di gelembung
+     narator dan caption meminta bantuan orang dewasa membacakan.
+
+7. Pemutaran di peramban (modul/speaker.py)
+   - `tampilkan_speaker()` mengirim audio dalam base64 ke komponen
+     `speaker_narator` (`aset/speaker/speaker.html`, `speaker.css`, `speaker.js`)
+     untuk diputar lewat objek `Audio` di peramban.
+
+
+--------------------------------------------------------------------------------
+2. ALUR ASR (AUTOMATIC SPEECH RECOGNITION) - mikrofon.js, mikrofon.py, asr.py
+--------------------------------------------------------------------------------
+
+Ringkasan alur:
+
+  [suara anak di peramban]
+             |
+             v
+  aset/mikrofon/mikrofon.js
+    - getUserMedia + AudioWorklet (cadangan ScriptProcessor)
+    - kalibrasi noise 300 ms, deteksi ucapan & hening otomatis
+    - downsample ke 16 kHz mono 16-bit WAV -> base64
+             |
+             +--- izin ditolak ---> kirim "izin_ditolak" -> peringatan izin
+             +--- tidak ada suara -> kirim "hening"      -> gangguan("hening")
+             v
+  modul/mikrofon.py: perekam() -> decode base64 jadi bytes WAV
+             |
+             v
+  modul/asr.py: transkripsi(data_wav)
+             |
+             +---> periksa_audio(data_wav)
+             |       - berkas rusak / header invalid -> gangguan("rusak")
+             |       - durasi < 0,45 dtk             -> gangguan("terpotong")
+             |       - RMS < 0,006                   -> gangguan("kosong")
+             |       - energi 150 ms akhir >= 0,9*RMS -> ujung_terpotong = True
+             |
+             v
+  Google Speech Recognition (recognize_google, language="id-ID", show_all=True)
+             |
+             +--- UnknownValueError / kosong -> gangguan("tidak_jelas")
+             +--- RequestError / Timeout     -> gangguan("internet")
+             +--- OSError / sr is None       -> gangguan("pustaka")
+             v
+  {"gangguan": None, "alternatif": [n-best], "keyakinan": float,
+   "ujung_terpotong": bool}
+
+
+Rincian tiap tahap ASR:
+
+1. Perekaman di sisi peramban (aset/mikrofon/mikrofon.js & mikrofon-inti.js)
+   - Menggunakan `navigator.mediaDevices.getUserMedia({ audio: true })` sehingga
+     server tidak membutuhkan PyAudio.
+   - Mengkalibrasi kebisingan latar selama `300 ms` pertama (`KALIBRASI_MS`).
+   - Ambang ucapan dihitung adaptif: `max(3 * kebisingan, 0.02)`.
+   - Berhenti otomatis jika:
+     - tidak ada ucapan selama `IDLE_DETIK = 10.0` detik -> event `"hening"`;
+     - hening setelah bicara selama `HENING_DETIK = 1.6` detik -> kirim WAV;
+     - durasi bicara mencapai `MAKS_DETIK = 10.0` detik -> kirim WAV.
+   - Sinyal audio diturunkan lajunya (`turunkanLaju`) ke `16000` Hz, dikemas
+     sebagai WAV PCM 16-bit mono (`encodeWav`), lalu dikirim ke Python sebagai
+     base64 (`keBase64`).
+   - Tersedia juga mode cadangan `st.audio_input` (`_mikrofon_klasik`) dari
+     panel guru.
+
+2. Pemeriksaan kualitas audio pra-ASR (periksa_audio di modul/asr.py)
+   - Dilakukan sebelum mengirim audio ke API agar aplikasi bisa memberi pesan
+     kesalahan yang spesifik bagi anak (karena API ASR hanya mengembalikan
+     "tidak dimengerti").
+   - Membaca header WAV (`wave.open`) dan menormalisasi sampel PCM (8/16/32-bit)
+     ke rentang `-1..1` serta menggabungkan kanal stereo menjadi mono.
+   - Ambang pemeriksaan (`modul/konfigurasi.py`):
+     - `DURASI_MINIMUM = 0.45` detik: lebih pendek dianggap `"terpotong"`.
+     - `RMS_MINIMUM = 0.006`: energi lebih kecil dianggap `"kosong"`.
+   - Deteksi `ujung_terpotong`: membandingkan RMS `150 ms` terakhir dengan RMS
+     total rekaman (`rms_ekor >= 0.9 * rms`). Tanda ini hanya memicu minta
+     ulang jika jawaban NLP tidak lulus dan bukan `"hampir"`.
+
+3. Pengenalan suara (transkripsi di modul/asr.py)
+   - Menggunakan `SpeechRecognition` (`sr.Recognizer` + `sr.AudioFile`) dengan
+     `operation_timeout = BATAS_WAKTU_ASR` (`12` detik) dan `BAHASA_ASR = "id-ID"`.
+   - Parameter `show_all=True` meminta seluruh kandidat transkripsi (`n-best`)
+     beserta skor keyakinan (`confidence`) kandidat teratas.
+   - Mengembalikan dict:
+     `{"gangguan": None, "alternatif": [...], "keyakinan": ..., "ujung_terpotong": ...}`.
+
+4. Penanganan gangguan suara (PESAN_GANGGUAN)
+   - Jika `gangguan` tidak `None` (`kosong`, `hening`, `terpotong`,
+     `tidak_jelas`, `kurang_terdengar`, `kurang_yakin`, `internet`, `rusak`,
+     `pustaka`), fungsi `tetapkan_gangguan()` di `modul/status.py` menyimpan
+     pesan ramah dari `PESAN_GANGGUAN` untuk dibacakan TTS.
+   - Gangguan tidak pernah menambah hitungan `percobaan` (kesempatan anak
+     tidak berkurang). Setelah `MAKS_GANGGUAN_SUARA = 3` kali berturut-turut,
+     muncul opsi lewati pertanyaan (atau mode ketuk gambar pada flashcard).
+
+
+--------------------------------------------------------------------------------
+3. HUBUNGAN ASR -> PENILAIAN NLP -> KEPUTUSAN KUIS -> TTS
+--------------------------------------------------------------------------------
+
+  [alternatif n-best, keyakinan, ujung_terpotong]
+                        |
+                        v
+  modul/nlp.py: nilai_alternatif(alternatif, kunci, pertanyaan, cerita)
+    - normalisasi -> penanda negasi (tidak_X) -> buang stopword/pengisi
+      -> stem_ringan -> question demoting -> koreksi_ejaan (cutoff 0,80)
+      -> TF-IDF kata (bobot 0,60) + TF-IDF n-gram huruf 2-4 (bobot 0,40)
+      -> cosine similarity per jendela kata
+    - mengevaluasi semua kandidat n-best dan memilih skor tertinggi
+                        |
+                        v
+  modul/kuis.py: putuskan(hasil, percobaan, keyakinan, ujung_terpotong)
+    - lulus                           -> "benar"  (lanjut, tidak tambah coba)
+    - ujung_terpotong & bukan hampir  -> "ulang"  (tidak lanjut, tidak tambah)
+    - keyakinan < 0,40 & bukan hampir -> "ulang"  (tidak lanjut, tidak tambah)
+    - percobaan ke-3 salah            -> "kunci"  (lanjut, kunci dibacakan)
+    - hampir (skor >= ambang x 0,75)  -> "hampir" (tidak lanjut, tambah coba)
+    - lainnya                         -> "salah"  (tidak lanjut, tambah coba)
+                        |
+                        v
+  modul/tts.py: putar_suara(balasan["pesan"])
+    - membacakan pujian, petunjuk bertingkat, atau kunci jawaban ke anak.
