@@ -10,7 +10,7 @@ import streamlit as st
 
 from modul.asr import PESAN_GANGGUAN, gangguan, transkripsi
 from modul.flashcard import cocokkan_kata, pilih_sesi
-from modul.konfigurasi import AMBANG_LULUS, MAKS_PERCOBAAN, VOL_BACKSOUND, VOL_NARATOR
+from modul.konfigurasi import AMBANG_LULUS, MAKS_PERCOBAAN, SUARA_BAWAAN, VOL_BACKSOUND, VOL_NARATOR
 from modul.korpus import CERITA, FLASHCARD
 from modul.kuis import PUJIAN, putuskan
 from modul.nlp import hasil_nlp, nilai_alternatif
@@ -45,6 +45,7 @@ def siapkan_state() -> None:
         "mikrofon_klasik": False,
         "atur_vol_bgm": VOL_BACKSOUND,
         "atur_vol_narator": VOL_NARATOR,
+        "atur_suara": SUARA_BAWAAN,
         "sfx_pending": None,
         "nonce_sfx": 0,
     }

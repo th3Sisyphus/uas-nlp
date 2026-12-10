@@ -780,6 +780,33 @@ def uji_backsound_dan_volume():
     assert {"atur_vol_bgm", "atur_vol_narator"} <= kunci_slider, kunci_slider
 
 
+def uji_pilihan_suara_narator():
+    """Pilihan suara narator di menu audio memilih mesin TTS sesuai urutan prioritasnya."""
+    from streamlit.testing.v1 import AppTest
+
+    with mock.patch.object(tts, "_suara_edge", return_value=b"edge") as edge_mock:
+        data, fmt = tts.buat_suara("halo", suara="id-ID-ArdiNeural")
+    assert (data, fmt) == (b"edge", "audio/mpeg")
+    edge_mock.assert_called_once_with("halo", False, "id-ID-ArdiNeural")
+
+    with mock.patch.object(tts, "_suara_edge", side_effect=RuntimeError("offline")), \
+            mock.patch.object(tts, "_suara_piper", return_value=b"piper") as piper_mock:
+        data, fmt = tts.buat_suara("halo", suara="id-ID-GadisNeural")
+    assert (data, fmt) == (b"piper", "audio/wav")
+    piper_mock.assert_called_once_with("halo", False)
+
+    with mock.patch.object(tts, "_suara_gtts", return_value=b"gtts") as gtts_mock:
+        data, fmt = tts.buat_suara("halo", suara="gtts")
+    assert (data, fmt) == (b"gtts", "audio/mpeg")
+    gtts_mock.assert_called_once_with("halo", False)
+
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
+    assert not at.exception, at.exception
+    pilihan = next((s for s in at.selectbox if s.key == "atur_suara"), None)
+    assert pilihan is not None
+    assert set(pilihan.options) == set(konfigurasi.PILIHAN_SUARA.values())
+
+
 def jalankan_uji() -> bool:
     """Menjalankan semua fungsi uji_* di berkas ini dan mencetak ringkasannya."""
     daftar = [(nama, f) for nama, f in globals().items() if nama.startswith("uji_") and callable(f)]
