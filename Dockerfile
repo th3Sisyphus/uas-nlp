@@ -28,6 +28,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Unduh model suara Piper luring (~63 MB) agar langsung tersedia saat runtime
+# tanpa menyertakan berkas .onnx di Git; layer ini ter-cache terpisah dari COPY . .
+COPY scripts/unduh_suara_piper.py scripts/unduh_suara_piper.py
+RUN python scripts/unduh_suara_piper.py
+
 # Salin seluruh proyek. .dockerignore membuang berkas yang tidak perlu
 # (git, __pycache__, docs/cerita-rakyat/sumber, dsb).
 COPY . .
