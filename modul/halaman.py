@@ -155,9 +155,9 @@ def narator_cerita(keadaan: str, teks: str = "", durasi_bicara: float = 0.0) -> 
     Gelembung adalah satu-satunya tempat teks narasi, pertanyaan, dan ajakan,
     supaya tidak ada teks ganda.
     """
-    kiri, kanan = st.columns([1, 3], vertical_alignment="center", gap="small")
+    kiri, kanan = st.columns([1, 2.1], vertical_alignment="center", gap="small")
     with kiri:
-        tampilkan_narator(keadaan, lebar=160)
+        tampilkan_narator(keadaan, lebar=180)
     with kanan:
         if teks.strip():
             st.markdown(f'<div class="gelembung narator-teks"><p>{html.escape(teks.strip())}</p></div>',

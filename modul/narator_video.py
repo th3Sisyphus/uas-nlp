@@ -35,8 +35,8 @@ VIDEO = {
 # Pose yang diputar berulang; sisanya cukup sekali lalu berhenti di bingkai akhir.
 ULANG = {"bicara", "mendengar"}
 
-# Rasio video 1280x720. Tinggi kotak dihitung dari lebar agar canvas tidak gepeng.
-RASIO = 720 / 1280
+# Video sumber 1280x720 dipotong 1:1 di tengah oleh narator-video.js.
+RASIO = 1.0
 TINGGI_MAKS = 200
 
 
@@ -56,7 +56,7 @@ def _narator_video():
     return st.session_state["_komponen_narator"]["narator_video"]
 
 
-def tampilkan_narator(pose: str, lebar: int = 240) -> None:
+def tampilkan_narator(pose: str, lebar: int = 180) -> None:
     """Menampilkan video narator untuk pose tertentu.
 
     pose tidak dikenal jatuh ke "melambai", sama seperti narator SVG sebelumnya.
