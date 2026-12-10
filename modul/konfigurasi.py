@@ -21,6 +21,13 @@ BERKAS_SUARA_PIPER = FOLDER_SUARA_LOKAL / "id_ID-news_tts-medium.onnx"
 BAHASA_ASR = "id-ID"            # kode bahasa untuk Google Speech Recognition
 BAHASA_TTS = "id"               # kode bahasa untuk gTTS
 SUARA_TTS = "id-ID-GadisNeural" # suara edge-tts untuk narator (alternatif: id-ID-ArdiNeural)
+PILIHAN_SUARA = {
+    "piper": "Piper (Luring)",
+    "id-ID-GadisNeural": "Gadis (Perempuan, daring)",
+    "id-ID-ArdiNeural": "Ardi (Laki-laki, daring)",
+    "gtts": "Google TTS (Daring)",
+}
+SUARA_BAWAAN = "piper"
 BATAS_WAKTU_TTS = 10            # detik, agar aplikasi tidak menunggu selamanya
 BATAS_WAKTU_ASR = 12            # detik
 
@@ -39,6 +46,8 @@ RMS_MINIMUM = 0.006             # di bawah ini dianggap tidak ada suara
 KEYAKINAN_MINIMUM = 0.40        # keyakinan ASR rendah + jawaban salah = minta ulang
 
 WARNA_BERANDA = {"dunia": "#6B3FD4", "aksen": "#FFD23F"}
+VOL_BACKSOUND = 0.25
+VOL_NARATOR = 1.0
 
 # Flashcard kata: jumlah kartu per sesi dan ambang kecocokan ucapan anak.
 JUMLAH_KARTU_SESI = 8            # kartu pertama di berkas (mudah ke sulit), lalu diacak

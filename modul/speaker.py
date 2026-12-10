@@ -55,6 +55,7 @@ def tampilkan_speaker(
     autoplay: bool = True,
     kunci: str = "speaker",
     status: str = "siap",
+    volume: float = 1.0,
 ) -> str:
     """Menampilkan satu tombol pemutar dan mengembalikan status terakhirnya.
 
@@ -64,10 +65,11 @@ def tampilkan_speaker(
     """
     if status not in STATUS_SAH:
         raise ValueError(f"status tidak dikenal: {status!r}; pilih salah satu dari {STATUS_SAH}")
+    vol = max(0.0, min(1.0, float(volume)))
     if data is None or status == "nonaktif":
         _speaker_anak()(
             key=kunci,
-            data={"audio_base64": None, "mime": format_audio, "autoplay": False, "status": "nonaktif"},
+            data={"audio_base64": None, "mime": format_audio, "autoplay": False, "status": "nonaktif", "volume": vol},
             height=TINGGI,
             width="stretch",
             on_selesai_change=lambda: None,
@@ -80,6 +82,7 @@ def tampilkan_speaker(
             "mime": format_audio,
             "autoplay": bool(autoplay),
             "status": status,
+            "volume": vol,
         },
         height=TINGGI,
         width="stretch",

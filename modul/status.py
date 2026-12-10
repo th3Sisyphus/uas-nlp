@@ -10,7 +10,7 @@ import streamlit as st
 
 from modul.asr import PESAN_GANGGUAN, gangguan, transkripsi
 from modul.flashcard import cocokkan_kata, pilih_sesi
-from modul.konfigurasi import AMBANG_LULUS, MAKS_PERCOBAAN
+from modul.konfigurasi import AMBANG_LULUS, MAKS_PERCOBAAN, SUARA_BAWAAN, VOL_BACKSOUND, VOL_NARATOR
 from modul.korpus import CERITA, FLASHCARD
 from modul.kuis import PUJIAN, putuskan
 from modul.nlp import hasil_nlp, nilai_alternatif
@@ -43,6 +43,11 @@ def siapkan_state() -> None:
         "atur_ketik": False,
         "atur_pelan": False,
         "mikrofon_klasik": False,
+        "atur_vol_bgm": VOL_BACKSOUND,
+        "atur_vol_narator": VOL_NARATOR,
+        "atur_suara": SUARA_BAWAAN,
+        "sfx_pending": None,
+        "nonce_sfx": 0,
     }
     for nama, nilai in bawaan.items():
         st.session_state.setdefault(nama, nilai)
@@ -56,12 +61,18 @@ def adegan_aktif() -> dict:
 # ---- Perpindahan tahap (dipanggil lewat on_click) ----------------------------
 
 
+def picu_sfx(nama: str) -> None:
+    st.session_state.sfx_pending = nama
+    st.session_state.nonce_sfx = st.session_state.get("nonce_sfx", 0) + 1
+
+
 def mulai_cerita(kode: str) -> None:
     s = st.session_state
     s.kode, s.indeks, s.halaman, s.tahap = kode, 0, "cerita", "dengar"
     s.percobaan, s.gangguan, s.balasan, s.stiker_baru = 0, 0, None, None
     s.riwayat = []
     s.nonce_suara += 1
+    picu_sfx("mulai")
 
 
 def ke_beranda() -> None:
@@ -124,6 +135,10 @@ def proses_teks(alternatif: list[str], keyakinan: float | None = None, ujung_ter
     s.nonce_mic += 1
     s.nonce_suara += 1
     s.balasan = {"jenis": putusan["jenis"], "pesan": putusan["pesan"], "dengar": dengar, "hasil": hasil}
+    if putusan["jenis"] == "benar":
+        picu_sfx("berhasil")
+    elif putusan["jenis"] in ("salah", "hampir", "kunci"):
+        picu_sfx("gagal")
 
     if putusan["lanjut"]:
         status = "benar" if putusan["jenis"] == "benar" else "dibantu"
@@ -162,6 +177,7 @@ def mulai_kartu(tema: str) -> None:
     s.halaman, s.kode = "kartu", None
     s.percobaan, s.gangguan, s.balasan = 0, 0, None
     s.nonce_suara += 1
+    picu_sfx("mulai")
 
 
 def ke_ucap() -> None:
@@ -204,6 +220,10 @@ def proses_kata(alternatif: list[str]) -> None:
             pesan = f"Belum tepat. Ayo bilang sekali lagi: {kartu['kata']}!"
 
     s.balasan = {"jenis": jenis, "pesan": pesan, "dengar": hasil["terdengar"], "hasil": hasil}
+    if jenis == "benar":
+        picu_sfx("berhasil")
+    elif jenis in ("salah", "hampir", "kunci"):
+        picu_sfx("gagal")
     if jenis in ("benar", "kunci"):
         s.tahap_kartu = "hasil"
     else:

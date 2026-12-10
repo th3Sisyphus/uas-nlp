@@ -23,7 +23,7 @@ except ImportError:  # pragma: no cover
     gTTS = None
     gTTSError = Exception
 
-from modul.konfigurasi import BAHASA_TTS, BATAS_WAKTU_TTS, SUARA_TTS
+from modul.konfigurasi import BAHASA_TTS, BATAS_WAKTU_TTS, SUARA_BAWAAN, SUARA_TTS
 from modul.speaker import tampilkan_speaker
 
 
@@ -139,20 +139,33 @@ def _suara_piper(teks: str, pelan: bool) -> bytes:
     return hasil
 
 
-def buat_suara(teks: str, pelan: bool = False) -> tuple[bytes | None, str]:
+def buat_suara(teks: str, pelan: bool = False, suara: str | None = None) -> tuple[bytes | None, str]:
     """Mengembalikan (data_audio, format). data_audio None jika semua mesin TTS gagal."""
-    try:
-        return _suara_piper(teks, pelan), "audio/wav"
-    except Exception:   # model belum diunduh, piper-tts belum terpasang, atau gagal sintesis
-        pass
-    try:
-        return _suara_edge(teks, pelan, SUARA_TTS), "audio/mpeg"
-    except Exception:   # internet putus, layanan menolak, pustaka belum terpasang
-        pass
-    try:
-        return _suara_gtts(teks, pelan), "audio/mpeg"
-    except (gTTSError, RuntimeError, ValueError, OSError):
-        return _suara_pyttsx3(teks), "audio/wav"
+    pilihan = suara or SUARA_BAWAAN
+    if pilihan in ("id-ID-GadisNeural", "id-ID-ArdiNeural"):
+        urutan = [
+            (lambda: _suara_edge(teks, pelan, pilihan), "audio/mpeg"),
+            (lambda: _suara_piper(teks, pelan), "audio/wav"),
+            (lambda: _suara_gtts(teks, pelan), "audio/mpeg"),
+        ]
+    elif pilihan == "gtts":
+        urutan = [
+            (lambda: _suara_gtts(teks, pelan), "audio/mpeg"),
+            (lambda: _suara_piper(teks, pelan), "audio/wav"),
+            (lambda: _suara_edge(teks, pelan, SUARA_TTS), "audio/mpeg"),
+        ]
+    else:
+        urutan = [
+            (lambda: _suara_piper(teks, pelan), "audio/wav"),
+            (lambda: _suara_edge(teks, pelan, SUARA_TTS), "audio/mpeg"),
+            (lambda: _suara_gtts(teks, pelan), "audio/mpeg"),
+        ]
+    for mesin, fmt in urutan:
+        try:
+            return mesin(), fmt
+        except Exception:   # model belum diunduh, internet putus, atau gagal sintesis
+            continue
+    return _suara_pyttsx3(teks), "audio/wav"
 
 
 def putar_suara(teks: str, autoplay: bool = True, kunci: str = "utama") -> str:
@@ -162,9 +175,11 @@ def putar_suara(teks: str, autoplay: bool = True, kunci: str = "utama") -> str:
     kunci supaya kalimat yang sama diputar ulang sebagai komponen baru.
     Mengembalikan "selesai" bila audio sudah habis atau tidak tersedia, selain itu None.
     """
-    data, format_audio = buat_suara(teks, st.session_state.get("atur_pelan", False))
+    suara = st.session_state.get("atur_suara", SUARA_BAWAAN)
+    data, format_audio = buat_suara(teks, st.session_state.get("atur_pelan", False), suara)
     if data is None:
         st.caption("Suara narator belum tersedia. Periksa internet, lalu minta orang dewasa membacakan.")
         return "selesai"
     nonce = st.session_state.get("nonce_suara", 0)
-    return tampilkan_speaker(data, format_audio, autoplay=autoplay, kunci=f"suara_{kunci}_{nonce}")
+    vol = st.session_state.get("atur_vol_narator", 1.0)
+    return tampilkan_speaker(data, format_audio, autoplay=autoplay, kunci=f"suara_{kunci}_{suara}_{nonce}", volume=vol)

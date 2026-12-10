@@ -24,6 +24,10 @@ export default function (component) {
   const mime = data?.mime || "audio/mpeg";
   const autoplay = data?.autoplay !== false;
   const statusAwal = data?.status;
+  const volume = Math.max(0, Math.min(1, Number(data?.volume ?? 1)));
+
+  const kabariNarator = (aktif) =>
+    window.dispatchEvent(new CustomEvent("celoteh-audio", { detail: { sumber: "narator", aktif } }));
 
   let status = "siap";
   let audio = null;
@@ -35,6 +39,7 @@ export default function (component) {
     akar.dataset.status = baru;
     label.textContent = LABEL[baru] || LABEL.siap;
     tombol.setAttribute("aria-label", LABEL[baru] || LABEL.siap);
+    kabariNarator(baru === "memutar");
   };
 
   const aturProgres = (persen) => {
@@ -74,6 +79,7 @@ export default function (component) {
   }
 
   audio = new Audio(`data:${mime};base64,${dasar64}`);
+  audio.volume = volume;
   audio.preload = "auto";
 
   audio.addEventListener("ended", () => {
@@ -128,6 +134,7 @@ export default function (component) {
   }
 
   return () => {
+    kabariNarator(false);
     hentikanDetak();
     if (audio) {
       audio.pause();

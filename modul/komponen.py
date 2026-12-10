@@ -12,7 +12,7 @@ from functools import lru_cache
 
 import streamlit as st
 
-from modul.konfigurasi import BERKAS_CSS
+from modul.konfigurasi import BERKAS_CSS, PILIHAN_SUARA
 from modul.korpus import CERITA
 
 
@@ -85,6 +85,16 @@ def panel_detail_nlp(balasan: dict) -> None:
         f'<p class="kecil">Kunci terdekat: {html.escape(hasil["kunci_terdekat"] or "(tidak ada)")}</p>'
         f'<p class="kecil">Cosine kata {hasil["cos_kata"]:.3f}, cosine huruf {hasil["cos_huruf"]:.3f}, skor {hasil["skor"]:.3f}</p>'
     )
+
+
+def menu_volume() -> None:
+    """Menu pop-up pengaturan audio (volume backsound, volume narator, dan pilihan suara)."""
+    _, kanan = st.columns([6, 1])
+    with kanan:
+        with st.popover("🔊 Audio", width="stretch"):
+            st.slider("Volume backsound", 0.0, 1.0, step=0.05, key="atur_vol_bgm")
+            st.slider("Volume narator", 0.0, 1.0, step=0.05, key="atur_vol_narator")
+            st.selectbox("Suara narator", list(PILIHAN_SUARA), format_func=PILIHAN_SUARA.__getitem__, key="atur_suara")
 
 
 def pengaturan_guru() -> None:
