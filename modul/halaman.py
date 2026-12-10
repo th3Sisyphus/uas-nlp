@@ -300,10 +300,12 @@ def _panel_kartu(kartu: dict, tampilkan_kata: bool = True) -> None:
 
 def tahap_kenal(kartu: dict, panggung, kontrol) -> None:
     with panggung:
-        narator_cerita("melambai", f"Halo! Ini {kartu['kata']}.", 2.0)
+        narator_cerita("melambai", kartu["kalimat"], perkirakan_durasi(kartu["kalimat"]))
     with kontrol:
-        putar_suara(kartu["kalimat"])
-        st.button("Aku mau bilang!", key="tombol_mau_bilang", type="primary", width="stretch", on_click=ke_ucap)
+        if putar_suara(kartu["kalimat"]) == "selesai":
+            ke_ucap()
+            st.rerun()
+        st.button("Aku siap menjawab", key="tombol_mau_bilang", type="primary", width="stretch", on_click=ke_ucap)
 
 
 def ketuk_gambar(kartu: dict, semua: list[dict]) -> None:
