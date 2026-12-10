@@ -525,6 +525,9 @@ def uji_asap_beranda_daftar():
     assert not at.exception, at.exception
     assert at.button(key="pilih_tema_rakyat")
     assert at.button(key="pilih_tema_hewan") and at.button(key="pilih_tema_buah")
+    beranda_html = " ".join(e.value for e in at.get("html"))
+    for nama in ("Thomas Aquinas Ryan Wisnu Adi", "Putu Gde Kenzie Carlen Mataram", "Yehezkiel Darren Putra Wardoyo"):
+        assert nama in beranda_html, nama
 
     at.button(key="pilih_tema_rakyat").click().run()
     assert not at.exception, at.exception

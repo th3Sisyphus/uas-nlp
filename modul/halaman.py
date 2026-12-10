@@ -55,6 +55,17 @@ def halaman_beranda() -> None:
                 "kartu-tema"
             )
             st.button("Pilih", key=kunci, type="primary", width="stretch", on_click=aksi)
+    st.html(
+        '<div class="kredit-beranda" role="contentinfo">'
+        '<p class="kredit-judul">Dibuat oleh</p>'
+        '<p class="kredit-nama">'
+        'Thomas Aquinas Ryan Wisnu Adi (71230975) · '
+        'Putu Gde Kenzie Carlen Mataram (71230994) · '
+        'Yehezkiel Darren Putra Wardoyo (71231023)'
+        '</p>'
+        '<p class="kredit-info">Tugas Pemrograman Akhir NLP · UKDW</p>'
+        '</div>'
+    )
 
 
 def kartu_cerita(kode: str, cerita: dict) -> None:

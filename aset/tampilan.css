@@ -87,6 +87,16 @@ header[data-testid="stHeader"], #MainMenu, footer,
 .kartu-tema h3 { font-family:'Baloo 2','Trebuchet MS',sans-serif; font-weight:800; font-size:clamp(1.4rem,3vw,1.9rem); color:var(--tinta); margin:0 0 .2rem; line-height:1.15; }
 .kartu-tema p { margin:0; font-size:1.05rem; }
 .tema-ikon { font-size:3.2rem; line-height:1.1; margin-bottom:.35rem; display:block; }
+.kredit-beranda {
+  margin: 2rem auto 0; max-width: 860px; text-align: center;
+  padding: .75rem 1.2rem; border-radius: 16px;
+  background: rgba(42, 21, 72, .28); border: 2px solid rgba(255, 255, 255, .35);
+  color: #fff;
+}
+.kredit-beranda p { margin: 0; line-height: 1.45; }
+.kredit-judul { font-family: 'Baloo 2', 'Trebuchet MS', sans-serif; font-weight: 800; font-size: .95rem; letter-spacing: .04em; opacity: .9; }
+.kredit-nama { font-size: 1rem; font-weight: 700; margin-top: .15rem; }
+.kredit-info { font-size: .85rem; opacity: .85; margin-top: .2rem; }
 .stButton button:disabled { opacity:.6; box-shadow:0 3px 0 var(--tinta); }
 
 /* Saringan wilayah dan navigasi halaman di daftar cerita */
