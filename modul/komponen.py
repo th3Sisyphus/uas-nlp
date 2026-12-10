@@ -91,6 +91,8 @@ def pengaturan_guru() -> None:
     with st.sidebar:
         st.subheader("Untuk guru dan orang tua")
         st.slider("Batas lulus kecocokan", 0.30, 0.90, step=0.05, key="atur_ambang")
+        st.slider("Volume backsound", 0.0, 1.0, step=0.05, key="atur_vol_bgm")
+        st.slider("Volume narator", 0.0, 1.0, step=0.05, key="atur_vol_narator")
         st.toggle("Tampilkan detail NLP", key="atur_detail")
         st.toggle("Ketik jawaban tanpa mikrofon", key="atur_ketik")
         st.toggle("Suara narator lebih pelan", key="atur_pelan")

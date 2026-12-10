@@ -39,6 +39,8 @@ RMS_MINIMUM = 0.006             # di bawah ini dianggap tidak ada suara
 KEYAKINAN_MINIMUM = 0.40        # keyakinan ASR rendah + jawaban salah = minta ulang
 
 WARNA_BERANDA = {"dunia": "#6B3FD4", "aksen": "#FFD23F"}
+VOL_BACKSOUND = 0.25
+VOL_NARATOR = 1.0
 
 # Flashcard kata: jumlah kartu per sesi dan ambang kecocokan ucapan anak.
 JUMLAH_KARTU_SESI = 8            # kartu pertama di berkas (mudah ke sulit), lalu diacak

@@ -167,4 +167,5 @@ def putar_suara(teks: str, autoplay: bool = True, kunci: str = "utama") -> str:
         st.caption("Suara narator belum tersedia. Periksa internet, lalu minta orang dewasa membacakan.")
         return "selesai"
     nonce = st.session_state.get("nonce_suara", 0)
-    return tampilkan_speaker(data, format_audio, autoplay=autoplay, kunci=f"suara_{kunci}_{nonce}")
+    vol = st.session_state.get("atur_vol_narator", 1.0)
+    return tampilkan_speaker(data, format_audio, autoplay=autoplay, kunci=f"suara_{kunci}_{nonce}", volume=vol)
