@@ -53,7 +53,7 @@ def warna_aktif() -> dict:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Celoteh", page_icon="💬", layout="centered")
+    st.set_page_config(page_title="Celoteh", page_icon="💬", layout="wide")
     siapkan_state()
     pasang_css(warna_aktif())
 

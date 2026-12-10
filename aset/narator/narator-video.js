@@ -36,13 +36,17 @@ export default function (component) {
       const w = video.videoWidth;
       const h = video.videoHeight;
       if (w && h) {
-        if (kanvas.width !== w || kanvas.height !== h) {
-          kanvas.width = w;
-          kanvas.height = h;
+        const sisi = Math.min(w, h);
+        const sx = Math.floor((w - sisi) / 2);
+        const sy = Math.floor((h - sisi) / 2);
+        const ukuran = Math.min(sisi, 360);
+        if (kanvas.width !== ukuran || kanvas.height !== ukuran) {
+          kanvas.width = ukuran;
+          kanvas.height = ukuran;
         }
-        konteks.drawImage(video, 0, 0, w, h);
-        const data = konteks.getImageData(0, 0, w, h);
-        const piksel = data.data;
+        konteks.drawImage(video, sx, sy, sisi, sisi, 0, 0, ukuran, ukuran);
+        const frame = konteks.getImageData(0, 0, ukuran, ukuran);
+        const piksel = frame.data;
         for (let i = 0; i < piksel.length; i += 4) {
           const r = piksel[i];
           const g = piksel[i + 1];
@@ -59,7 +63,7 @@ export default function (component) {
             piksel[i + 1] = Math.round(Math.max(r, b) + (g - Math.max(r, b)) * 0.25);
           }
         }
-        konteks.putImageData(data, 0, 0);
+        konteks.putImageData(frame, 0, 0);
       }
     }
     reff = requestAnimationFrame(gambar);
