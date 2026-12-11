@@ -20,6 +20,22 @@
   display: none;
 }
 
+@media (max-width: 1024px) {
+  .nar-vid,
+  .nar-vid canvas {
+    max-width: 104px;
+    max-height: 104px;
+  }
+}
+
+@media (max-width: 640px) {
+  .nar-vid,
+  .nar-vid canvas {
+    max-width: 84px;
+    max-height: 84px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nar-vid canvas { animation: none !important; }
 }

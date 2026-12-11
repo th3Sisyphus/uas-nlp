@@ -18,7 +18,9 @@ from modul.nlp import hasil_nlp, nilai_alternatif
 
 def siapkan_state() -> None:
     bawaan = {
-        "halaman": "beranda",   # beranda | daftar | cerita | tamat
+        "halaman": "beranda",   # beranda | daftar | cerita | tamat | kartu | selesai_kartu
+        "_navigasi_diminta": None,
+        "_rute_terakhir": None,
         "tema": "rakyat",       # tema yang dipilih di beranda
         "wilayah": "Semua",     # saringan asal di daftar cerita
         "nomor_halaman": 1,     # halaman daftar cerita yang sedang tampil
@@ -66,9 +68,15 @@ def picu_sfx(nama: str) -> None:
     st.session_state.nonce_sfx = st.session_state.get("nonce_sfx", 0) + 1
 
 
+def _minta_halaman(nama: str) -> None:
+    st.session_state.halaman = nama
+    st.session_state._navigasi_diminta = nama
+
+
 def mulai_cerita(kode: str) -> None:
     s = st.session_state
-    s.kode, s.indeks, s.halaman, s.tahap = kode, 0, "cerita", "dengar"
+    s.kode, s.indeks, s.tahap = kode, 0, "dengar"
+    _minta_halaman("cerita")
     s.percobaan, s.gangguan, s.balasan, s.stiker_baru = 0, 0, None, None
     s.riwayat = []
     s.nonce_suara += 1
@@ -76,11 +84,11 @@ def mulai_cerita(kode: str) -> None:
 
 
 def ke_beranda() -> None:
-    st.session_state.update(halaman="beranda", kode=None, balasan=None)
+    st.session_state.update(halaman="beranda", _navigasi_diminta="beranda", kode=None, balasan=None)
 
 
 def ke_daftar() -> None:
-    st.session_state.update(halaman="daftar", kode=None, balasan=None)
+    st.session_state.update(halaman="daftar", _navigasi_diminta="daftar", kode=None, balasan=None)
 
 
 def ke_pertanyaan() -> None:
@@ -97,7 +105,7 @@ def ke_adegan_berikutnya() -> None:
         s.indeks += 1
         s.tahap = "dengar"
     else:
-        s.halaman = "tamat"
+        _minta_halaman("tamat")
 
 
 def lewati_pertanyaan() -> None:
@@ -174,7 +182,8 @@ def kartu_aktif() -> dict:
 def mulai_kartu(tema: str) -> None:
     s = st.session_state
     s.tema_kartu, s.sesi_kartu, s.no_kartu, s.tahap_kartu = tema, pilih_sesi(FLASHCARD[tema]["kartu"]), 0, "kenal"
-    s.halaman, s.kode = "kartu", None
+    s.kode = None
+    _minta_halaman("kartu")
     s.percobaan, s.gangguan, s.balasan = 0, 0, None
     s.nonce_suara += 1
     picu_sfx("mulai")
@@ -194,7 +203,7 @@ def kartu_berikutnya() -> None:
         s.no_kartu += 1
         s.tahap_kartu = "kenal"
     else:
-        s.halaman = "selesai_kartu"
+        _minta_halaman("selesai_kartu")
 
 
 def proses_kata(alternatif: list[str]) -> None:
