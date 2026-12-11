@@ -37,6 +37,8 @@ header[data-testid="stHeader"] { background: transparent !important; }
   .balok-judul .balok:nth-child(5n+3){animation:b3 1.4s ease-in-out infinite;animation-delay:.28s}
   .balok-judul .balok:nth-child(5n+4){animation:b4 1.4s ease-in-out infinite;animation-delay:.42s}
   .balok-judul .balok:nth-child(5n+5){animation:b5 1.4s ease-in-out infinite;animation-delay:.56s}
+  @keyframes gambar-muncul { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+  .adegan, .gambar-kartu { animation: gambar-muncul .24s ease-out both; }
 }
 .anak-judul {
   text-align:center; font-family:'Baloo 2','Trebuchet MS',sans-serif; font-weight:800;
@@ -50,7 +52,7 @@ header[data-testid="stHeader"] { background: transparent !important; }
   border:var(--tebal) solid var(--tinta); border-radius:22px;
   box-shadow:0 7px 0 var(--tinta); padding:1.1rem 1.35rem; margin-bottom:1rem;
 }
-.adegan { display:block; width:100%; height:auto; max-height:52vh; object-fit:contain; border-radius:18px; border:var(--tebal) solid var(--tinta); box-shadow:0 7px 0 var(--tinta); background:#fff; }
+.adegan { display:block; width:100%; height:auto; aspect-ratio:2/1; max-height:52vh; object-fit:cover; border-radius:18px; border:var(--tebal) solid var(--tinta); box-shadow:0 7px 0 var(--tinta); background:#fff; }
 .bacaan { font-size:clamp(1.3rem,3.2vw,1.72rem); line-height:1.55; font-weight:700; margin:0; max-width:34em; }
 .tanya  { font-family:'Baloo 2','Trebuchet MS',sans-serif; font-weight:800; font-size:clamp(1.6rem,4.6vw,2.4rem); line-height:1.2; margin:0; }
 .kecil  { font-size:1.05rem; margin:.1rem 0 0; }
@@ -247,15 +249,34 @@ audio { width:100%; height:48px; }
     font-size: .92rem;
   }
 
+  /* Beranda & daftar cerita: tombol tetap penuh selebar kartu/kolom */
+  .st-key-baris_tema .stButton,
+  .st-key-baris_tema .stButton button,
+  .st-key-baris_aksi_daftar .stButton,
+  .st-key-baris_aksi_daftar .stButton button,
+  [class*="st-key-kartu_"] .stButton,
+  [class*="st-key-kartu_"] .stButton button,
+  .st-key-baris_paginasi .stButton,
+  .st-key-baris_paginasi .stButton button {
+    width: 100% !important;
+  }
+
   /* Baris tombol aksi berpasangan tetap 1 baris sejajar */
-  .st-key-baris_aksi_daftar [data-testid="stHorizontalBlock"],
+  .st-key-baris_aksi_daftar [data-testid="stHorizontalBlock"] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: .55rem !important;
+  }
+  .st-key-baris_aksi_daftar [data-testid="stColumn"] {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
   .st-key-baris_aksi_tamat [data-testid="stHorizontalBlock"] {
     flex-direction: row !important;
     flex-wrap: wrap !important;
     justify-content: center !important;
     gap: .55rem !important;
   }
-  .st-key-baris_aksi_daftar [data-testid="stColumn"],
   .st-key-baris_aksi_tamat [data-testid="stColumn"] {
     flex: 0 0 auto !important;
     width: auto !important;
@@ -307,6 +328,11 @@ audio { width:100%; height:48px; }
     flex: 0 0 auto !important;
     width: auto !important;
     min-width: auto !important;
+  }
+  .st-key-baris_paginasi [data-testid="stColumn"]:first-child,
+  .st-key-baris_paginasi [data-testid="stColumn"]:last-child {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
   }
   .st-key-baris_paginasi .kecil {
     font-size: .92rem;

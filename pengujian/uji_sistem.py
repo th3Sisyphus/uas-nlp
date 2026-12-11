@@ -329,7 +329,8 @@ def uji_korpus_gambar_dan_kunci_bisa_dipakai():
             assert a["gambar"]["latar"] in ilustrasi.LATAR, tempat
             for objek in a["gambar"]["objek"]:
                 assert "emoji" in objek or objek.get("gambar") in ilustrasi.PENGGAMBAR, tempat
-            assert "data:image/svg+xml;base64," in ilustrasi.gambar_adegan(kode, nomor - 1)
+            html_adegan = ilustrasi.gambar_adegan(kode, nomor - 1)
+            assert "data:image/svg+xml;base64," in html_adegan or "/app/static/gambar/cerita/" in html_adegan, tempat
             # Kunci yang habis terbuang praproses tidak akan pernah bisa dicocokkan.
             for kunci in a["kunci"]:
                 assert nlp.praproses(kunci, nlp.token_pertanyaan(a["tanya"])), f"{tempat}: {kunci}"
@@ -805,6 +806,26 @@ def uji_pilihan_suara_narator():
     pilihan = next((s for s in at.selectbox if s.key == "atur_suara"), None)
     assert pilihan is not None
     assert set(pilihan.options) == set(konfigurasi.PILIHAN_SUARA.values())
+
+
+def uji_pemuat_gambar_statis():
+    """Gambar .webp di static/gambar/ dipakai otomatis dan kembali ke cadangan jika belum ada."""
+    with tempfile.TemporaryDirectory() as folder:
+        akar = Path(folder)
+        (akar / "static" / "gambar" / "buah").mkdir(parents=True)
+        (akar / "static" / "gambar" / "cerita").mkdir(parents=True)
+        (akar / "static" / "gambar" / "buah" / "apel.webp").write_bytes(b"RIFF")
+        (akar / "static" / "gambar" / "cerita" / "kancil_1.webp").write_bytes(b"RIFF")
+
+        with mock.patch.object(flashcard, "FOLDER", akar), mock.patch.object(ilustrasi, "FOLDER", akar):
+            ilustrasi.gambar_adegan.cache_clear()
+            kartu_apel = {"kata": "apel", "emoji": "🍎", "gambar": "aset/gambar/buah/apel.png"}
+            kartu_baru = {"kata": "x", "emoji": "🍐", "gambar": "aset/gambar/buah/tidak_ada.png"}
+            assert "/app/static/gambar/buah/apel.webp" in flashcard.gambar_kartu(kartu_apel)
+            assert "emoji-kartu" in flashcard.gambar_kartu(kartu_baru)
+            assert "/app/static/gambar/cerita/kancil_1.webp" in ilustrasi.gambar_adegan("kancil", 0)
+            assert "data:image/svg+xml;base64," in ilustrasi.gambar_adegan("kancil", 1)
+        ilustrasi.gambar_adegan.cache_clear()
 
 
 def jalankan_uji() -> bool:
