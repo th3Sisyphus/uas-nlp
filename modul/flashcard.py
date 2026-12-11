@@ -43,8 +43,22 @@ def _data_uri(berkas: str) -> str | None:
     return f"data:{jenis};base64,{isi}"
 
 
+def _url_statis(berkas: str) -> str | None:
+    """Cari berkas gambar di static/gambar/ (utamakan .webp) untuk disajikan lewat /app/static/."""
+    jalur = Path(berkas)
+    rel = Path(*jalur.parts[1:]) if jalur.parts and jalur.parts[0] == "aset" else jalur
+    for kandidat in (rel.with_suffix(".webp"), rel):
+        if (FOLDER / "static" / kandidat).is_file():
+            return f"/app/static/{kandidat.as_posix()}"
+    return None
+
+
 def gambar_kartu(kartu: dict) -> str:
-    """HTML gambar kartu: berkas gambar, kalau tidak ada emoji besar, kalau tidak kotak kata."""
+    """HTML gambar kartu: berkas statis/data URI, kalau tidak ada emoji besar, lalu kotak kata."""
+    if kartu.get("gambar"):
+        url = _url_statis(kartu["gambar"])
+        if url:
+            return f'<img class="gambar-kartu" src="{url}" alt="{html.escape(kartu["kata"])}">'
     uri = _data_uri(kartu["gambar"]) if kartu.get("gambar") else None
     if uri:
         return f'<img class="gambar-kartu" src="{uri}" alt="{html.escape(kartu["kata"])}">'

@@ -8,6 +8,7 @@ import base64
 import html
 from functools import lru_cache
 
+from modul.konfigurasi import FOLDER
 from modul.korpus import CERITA
 
 
@@ -148,15 +149,29 @@ GAYA_SVG = (
 )
 
 
-@lru_cache(maxsize=64)
+def _url_adegan_statis(kode: str, indeks: int) -> str | None:
+    """Cari gambar adegan statis di static/gambar/cerita/{kode}_{nomor}.{webp,png,jpg}."""
+    dasar = FOLDER / "static" / "gambar" / "cerita"
+    nomor = indeks + 1
+    for ekst in (".webp", ".png", ".jpg"):
+        nama = f"{kode}_{nomor}{ekst}"
+        if (dasar / nama).is_file():
+            return f"/app/static/gambar/cerita/{nama}"
+    return None
+
+
+@lru_cache(maxsize=256)
 def gambar_adegan(kode: str, indeks: int) -> str:
-    """Menyusun SVG satu adegan dari latar dan objek di korpus.
+    """Menampilkan gambar statis adegan bila tersedia, atau menyusun SVG cadangan dari korpus.
 
     st.html menyaring HTML dengan DOMPurify dan membuang elemen <svg>, jadi SVG
     dikemas sebagai gambar data URI (<img>), yang lolos penyaringan.
     """
+    label = html.escape(f"Gambar adegan {indeks + 1} cerita {CERITA[kode]['judul']}")
+    url = _url_adegan_statis(kode, indeks)
+    if url:
+        return f'<img class="adegan" alt="{label}" src="{url}">'
     gambar = CERITA[kode]["adegan"][indeks]["gambar"]
     isi = LATAR.get(gambar["latar"], LATAR["polos"]) + "".join(_objek(o) for o in gambar["objek"])
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480">{GAYA_SVG}{isi}</svg>'
-    label = html.escape(f"Gambar adegan {indeks + 1} cerita {CERITA[kode]['judul']}")
     return f'<img class="adegan" alt="{label}" src="data:image/svg+xml;base64,{base64.b64encode(svg.encode()).decode()}">'
