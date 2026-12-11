@@ -154,6 +154,7 @@ audio { width:100%; height:48px; }
 .buku-stiker { display:flex; flex-wrap:wrap; justify-content:center; gap:.7rem; font-size:56px; }
 .buku-stiker span { width:92px; height:92px; display:grid; place-items:center; background:#fff; border:var(--tebal) solid var(--tinta); border-radius:50%; }
 .buku-stiker span.kosong { background:#E9E5F3; filter:grayscale(1); opacity:.55; }
+.bungkus-tabel { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
 .tabel-hasil { width:100%; border-collapse:collapse; font-size:1rem; }
 .tabel-hasil th, .tabel-hasil td { text-align:left; border-bottom:2px solid #D9D2EA; padding:.45rem .5rem; vertical-align:top; overflow-wrap:anywhere; }
 .tabel-hasil th { border-bottom:3px solid var(--tinta); }
@@ -170,9 +171,353 @@ audio { width:100%; height:48px; }
 [data-testid="stExpander"] label p, [data-testid="stExpander"] p, [data-testid="stCaptionContainer"] p { color:var(--tinta); }
 [data-testid="stExpander"] details { background:#fff; border-radius:13px; }
 
+/* ============================================================================
+   RESPONSIF TABLET & MOBILE (<= 1024px)
+   Tampilan desktop (> 1024px) dipertahankan apa adanya.
+   ============================================================================ */
+@media (max-width:1024px) {
+  [data-testid="stMainBlockContainer"], .block-container {
+    max-width: 100vw;
+    padding: .7rem 1.1rem 1.8rem;
+  }
+
+  /* Tombol menyesuaikan panjang teks (fit-content) dan lebih ringkas */
+  .stButton {
+    display: flex;
+    justify-content: center;
+    width: auto !important;
+  }
+  .stButton button {
+    width: auto !important;
+    max-width: 100%;
+    min-height: 46px;
+    padding: .45rem 1.15rem !important;
+    border-width: 3px !important;
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--tinta);
+  }
+  .stButton button p {
+    font-size: 1.02rem;
+    white-space: nowrap;
+  }
+  .stButton button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--tinta);
+  }
+  .st-key-tombol_sebelum button,
+  .st-key-tombol_berikut button {
+    min-height: 44px;
+    padding: .4rem .9rem !important;
+  }
+  .st-key-tombol_ganti button,
+  .st-key-tombol_selesai_kartu button {
+    min-height: 40px;
+    padding: .35rem .85rem !important;
+    box-shadow: 0 3px 0 var(--tinta);
+  }
+  .st-key-tombol_ganti button p,
+  .st-key-tombol_selesai_kartu button p {
+    font-size: .92rem;
+  }
+
+  /* Tombol Audio di kanan atas: fit-content, tidak makan lebar penuh */
+  .st-key-baris_audio [data-testid="stHorizontalBlock"] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+    gap: 0 !important;
+  }
+  .st-key-baris_audio [data-testid="stColumn"]:first-child {
+    display: none !important;
+  }
+  .st-key-baris_audio [data-testid="stColumn"]:last-child {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: auto !important;
+  }
+  .st-key-baris_audio [data-testid="stPopover"] {
+    width: auto !important;
+  }
+  .st-key-baris_audio [data-testid="stPopover"] button {
+    width: auto !important;
+    min-height: 38px;
+    padding: .3rem .8rem !important;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 var(--tinta);
+    font-size: .92rem;
+  }
+
+  /* Baris tombol aksi berpasangan tetap 1 baris sejajar */
+  .st-key-baris_aksi_daftar [data-testid="stHorizontalBlock"],
+  .st-key-baris_aksi_tamat [data-testid="stHorizontalBlock"] {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: .55rem !important;
+  }
+  .st-key-baris_aksi_daftar [data-testid="stColumn"],
+  .st-key-baris_aksi_tamat [data-testid="stColumn"] {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: auto !important;
+  }
+
+  /* Filter wilayah daftar cerita: horizontal scroll pill */
+  .st-key-baris_filter [data-testid="stHorizontalBlock"] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start !important;
+    gap: .45rem !important;
+    padding: 2px 2px 8px;
+  }
+  .st-key-baris_filter [data-testid="stHorizontalBlock"]::-webkit-scrollbar {
+    display: none;
+  }
+  .st-key-baris_filter [data-testid="stColumn"] {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: auto !important;
+  }
+  .st-key-baris_filter [class*="st-key-saring_"] button,
+  .st-key-baris_filter [class*="st-key-saring_"] button[kind="primary"],
+  .st-key-baris_filter [class*="st-key-saring_"] button[data-testid="stBaseButton-primary"] {
+    min-height: 40px !important;
+    padding: .3rem .95rem !important;
+    border-radius: 999px;
+    box-shadow: 0 3px 0 var(--tinta);
+  }
+  .st-key-baris_filter [class*="st-key-saring_"] button p {
+    font-size: .92rem;
+    white-space: nowrap;
+  }
+
+  /* Paginasi daftar cerita tetap 1 baris */
+  .st-key-baris_paginasi [data-testid="stHorizontalBlock"] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: .55rem !important;
+  }
+  .st-key-baris_paginasi [data-testid="stColumn"] {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: auto !important;
+  }
+  .st-key-baris_paginasi .kecil {
+    font-size: .92rem;
+    white-space: nowrap;
+    margin: 0 .2rem;
+  }
+
+  /* Top-bar halaman cerita & flashcard tetap 1 baris */
+  .st-key-baris_atas_cerita [data-testid="stHorizontalBlock"],
+  .st-key-baris_atas_kartu [data-testid="stHorizontalBlock"] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: .5rem !important;
+  }
+  .st-key-baris_atas_cerita [data-testid="stColumn"]:first-child,
+  .st-key-baris_atas_kartu [data-testid="stColumn"]:first-child {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .st-key-baris_atas_cerita [data-testid="stColumn"]:last-child,
+  .st-key-baris_atas_kartu [data-testid="stColumn"]:last-child {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: auto !important;
+  }
+  .st-key-baris_atas_kartu .anak-judul {
+    margin: 0 !important;
+    font-size: 1.1rem;
+  }
+
+  /* Panggung & kontrol menumpuk rapi di tablet/mobile agar kontrol suara lega */
+  .st-key-baris_panggung > [data-testid="stHorizontalBlock"] {
+    flex-direction: column !important;
+    gap: .7rem !important;
+  }
+  .st-key-baris_panggung > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  /* Speaker & Mikrofon tetap berdampingan 2 kolom */
+  .st-key-baris_suara_mik [data-testid="stHorizontalBlock"] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: .6rem !important;
+  }
+  .st-key-baris_suara_mik [data-testid="stColumn"] {
+    flex: 1 1 50% !important;
+    width: 50% !important;
+    min-width: 0 !important;
+  }
+  .st-key-baris_panggung .stElementContainer:has([data-testid="stBidiComponentIsolated"]),
+  .st-key-baris_suara_mik .stElementContainer:has([data-testid="stBidiComponentIsolated"]),
+  .st-key-baris_panggung [data-testid="stBidiComponent"],
+  .st-key-baris_panggung [data-testid="stBidiComponentIsolated"],
+  .st-key-baris_suara_mik [data-testid="stBidiComponent"],
+  .st-key-baris_suara_mik [data-testid="stBidiComponentIsolated"] {
+    height: 215px !important;
+    max-height: 215px !important;
+  }
+
+  /* Narator & gelembung tetap 1 baris berdampingan (spesifisitas di atas baris_panggung) */
+  .st-key-baris_narator [data-testid="stHorizontalBlock"] {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: .55rem !important;
+  }
+  .st-key-baris_narator [data-testid="stColumn"]:first-child {
+    flex: 0 0 104px !important;
+    width: 104px !important;
+    min-width: 104px !important;
+  }
+  .st-key-baris_narator [data-testid="stColumn"]:last-child {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .st-key-baris_panggung .st-key-baris_narator [data-testid="stColumn"]:first-child .stElementContainer,
+  .st-key-baris_panggung .st-key-baris_narator [data-testid="stBidiComponent"],
+  .st-key-baris_panggung .st-key-baris_narator [data-testid="stBidiComponentIsolated"],
+  .st-key-baris_narator [data-testid="stBidiComponent"],
+  .st-key-baris_narator [data-testid="stBidiComponentIsolated"] {
+    width: 104px !important;
+    height: 104px !important;
+    max-width: 104px !important;
+    max-height: 104px !important;
+  }
+  .gelembung {
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+  .gelembung p {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  /* Ilustrasi & kartu lebih hemat ruang vertikal */
+  .adegan { max-height: 36vh; border-width: 3px; box-shadow: 0 5px 0 var(--tinta); }
+  .kertas { border-width: 3px; border-radius: 18px; box-shadow: 0 5px 0 var(--tinta); padding: .85rem 1rem; margin-bottom: .75rem; }
+  .gambar-kartu, .emoji-kartu, .kotak-kata { max-width: 195px; border-width: 3px; border-radius: 16px; }
+  .emoji-kartu { font-size: 5.5rem; }
+  .kata-besar { font-size: 1.8rem; margin-top: .4rem; }
+  .kartu-tema { padding: .8rem .75rem; margin-bottom: .5rem; }
+  .tema-ikon { font-size: 2.4rem; margin-bottom: .25rem; }
+  .kartu-cerita { padding: .6rem; margin-bottom: .5rem; }
+  .kartu-cerita .adegan { max-height: 185px; }
+  .kartu-cerita h3 { font-size: 1.25rem; margin-top: .45rem; }
+  .kartu-cerita p { font-size: .92rem; }
+  .slot { width: 44px; height: 44px; font-size: 18px; }
+  .slot.dapat { font-size: 24px; }
+}
+
 @media (max-width:640px) {
-  .banding { grid-template-columns:1fr; }
-  .slot { width:48px; height:48px; }
+  [data-testid="stMainBlockContainer"], .block-container {
+    padding: .45rem .8rem 1.4rem;
+  }
+
+  /* Judul balok CELOTEH / CERITA / TAMAT / SELESAI selalu 1 baris */
+  .balok-judul {
+    flex-wrap: nowrap;
+    gap: .18rem;
+    margin: .15rem 0 .15rem;
+  }
+  .balok {
+    font-size: clamp(1.45rem, 6.6vw, 2.2rem);
+    border-width: 3px;
+    box-shadow: 0 .08em 0 var(--tinta);
+  }
+  .anak-judul {
+    font-size: 1.05rem;
+    margin: .35rem 0 .7rem;
+  }
+
+  /* Tombol makin ringkas untuk layar HP */
+  .stButton button {
+    min-height: 44px;
+    padding: .4rem .95rem !important;
+  }
+  .stButton button p { font-size: .95rem; }
+  .stButton button[kind="primary"],
+  .stButton button[data-testid="stBaseButton-primary"] {
+    min-height: 46px;
+  }
+
+  /* Kartu tema beranda lebih compact di HP */
+  .kartu-tema { padding: .55rem .7rem; margin-bottom: .35rem; }
+  .kartu-tema h3 { font-size: 1.15rem; }
+  .kartu-tema p { font-size: .88rem; }
+  .tema-ikon { font-size: 2rem; margin-bottom: .15rem; }
+
+  /* Kartu cerita 1 kolom compact dengan visual menarik untuk anak */
+  .kartu-cerita .adegan { max-height: 155px; }
+  .kartu-cerita h3 { font-size: 1.15rem; }
+  .kartu-cerita p { font-size: .88rem; }
+
+  /* Ilustrasi cerita & flashcard compact agar muat 1 viewport dengan kontrol */
+  .adegan { max-height: 27vh; border-radius: 14px; }
+  .kertas { padding: .7rem .85rem; margin-bottom: .6rem; border-radius: 16px; }
+  .gambar-kartu, .emoji-kartu, .kotak-kata { max-width: 150px; }
+  .emoji-kartu { font-size: 4.4rem; }
+  .kata-besar { font-size: 1.5rem; margin-top: .35rem; }
+
+  /* Tinggi komponen speaker/mikrofon diperkecil di mobile */
+  .st-key-baris_panggung .stElementContainer:has([data-testid="stBidiComponentIsolated"]),
+  .st-key-baris_suara_mik .stElementContainer:has([data-testid="stBidiComponentIsolated"]),
+  .st-key-baris_panggung [data-testid="stBidiComponent"],
+  .st-key-baris_panggung [data-testid="stBidiComponentIsolated"],
+  .st-key-baris_suara_mik [data-testid="stBidiComponent"],
+  .st-key-baris_suara_mik [data-testid="stBidiComponentIsolated"] {
+    height: 185px !important;
+    max-height: 185px !important;
+  }
+
+  /* Narator & gelembung super compact 1 baris */
+  .st-key-baris_narator [data-testid="stColumn"]:first-child {
+    flex: 0 0 84px !important;
+    width: 84px !important;
+    min-width: 84px !important;
+  }
+  .st-key-baris_panggung .st-key-baris_narator [data-testid="stColumn"]:first-child .stElementContainer,
+  .st-key-baris_panggung .st-key-baris_narator [data-testid="stBidiComponent"],
+  .st-key-baris_panggung .st-key-baris_narator [data-testid="stBidiComponentIsolated"],
+  .st-key-baris_narator [data-testid="stBidiComponent"],
+  .st-key-baris_narator [data-testid="stBidiComponentIsolated"] {
+    width: 84px !important;
+    height: 84px !important;
+    max-width: 84px !important;
+    max-height: 84px !important;
+  }
+  .gelembung { padding: 7px 10px; }
+  .gelembung p { font-size: 15.5px; line-height: 1.28; }
+
+  /* Papan stiker & halaman tamat */
+  .papan { gap: .3rem; }
+  .slot { width: 36px; height: 36px; font-size: 16px; border-width: 2.5px; }
+  .slot.dapat { font-size: 20px; }
+  .banding { grid-template-columns: 1fr; gap: .5rem; }
+  .banding .sisi { padding: .45rem .7rem; border-radius: 12px; }
+  .banding .judul-sisi { font-size: .85rem; }
+  .banding .isi-sisi { font-size: 1.15rem; }
+  .buku-stiker { gap: .45rem; font-size: 34px; }
+  .buku-stiker span { width: 62px; height: 62px; border-width: 3px; }
+  .kredit-beranda { margin-top: 1.1rem; padding: .6rem .85rem; }
+  .kredit-nama { font-size: .88rem; }
+  .kredit-info { font-size: .78rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .slot.baru { animation:none; }

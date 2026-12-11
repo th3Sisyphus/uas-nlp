@@ -47,14 +47,15 @@ def halaman_beranda() -> None:
         ("Hewan", f'{len(FLASHCARD["hewan"]["kartu"])} kartu', "pilih_tema_hewan", lambda: mulai_kartu("hewan"), "🐾"),
         ("Buah", f'{len(FLASHCARD["buah"]["kartu"])} kartu', "pilih_tema_buah", lambda: mulai_kartu("buah"), "🍎"),
     ]
-    for wadah, (nama, keterangan, kunci, aksi, ikon) in zip(st.columns(3, gap="medium"), tema):
-        with wadah:
-            kertas(
-                f'<div class="tema-ikon" aria-hidden="true">{ikon}</div>'
-                f'<h3>{html.escape(nama)}</h3><p>{html.escape(keterangan)}</p>',
-                "kartu-tema"
-            )
-            st.button("Pilih", key=kunci, type="primary", width="stretch", on_click=aksi)
+    with st.container(key="baris_tema"):
+        for wadah, (nama, keterangan, kunci, aksi, ikon) in zip(st.columns(3, gap="medium"), tema):
+            with wadah:
+                kertas(
+                    f'<div class="tema-ikon" aria-hidden="true">{ikon}</div>'
+                    f'<h3>{html.escape(nama)}</h3><p>{html.escape(keterangan)}</p>',
+                    "kartu-tema"
+                )
+                st.button("Pilih", key=kunci, type="primary", width="stretch", on_click=aksi)
     st.html(
         '<div class="kredit-beranda" role="contentinfo">'
         '<p class="kredit-judul">Dibuat oleh</p>'
@@ -80,15 +81,25 @@ def halaman_daftar() -> None:
     s = st.session_state
     st.html(judul_balok("CERITA") + '<p class="anak-judul">Pilih cerita yang mau kamu dengar!</p>')
 
-    kiri, kanan = st.columns([1, 1])
-    with kiri:
-        st.button("Menu tema", key="tombol_menu", width="stretch", on_click=ke_beranda)
-    with kanan:
-        st.button("Kejutkan aku!", key="tombol_kejut", type="primary", width="stretch", on_click=kejutkan_aku)
+    with st.container(key="baris_aksi_daftar"):
+        kiri, kanan = st.columns([1, 1])
+        with kiri:
+            st.button("Menu tema", key="tombol_menu", width="stretch", on_click=ke_beranda)
+        with kanan:
+            st.button("Kejutkan aku!", key="tombol_kejut", type="primary", width="stretch", on_click=kejutkan_aku)
 
-    for wadah, wilayah in zip(st.columns(7, gap="small"), WILAYAH):
-        with wadah:
-            st.button(wilayah, key=f"saring_{wilayah}", width="stretch", on_click=ganti_saringan, args=(wilayah,))
+    with st.container(key="baris_filter"):
+        for wadah, wilayah in zip(st.columns(7, gap="small"), WILAYAH):
+            with wadah:
+                aktif = s.wilayah == wilayah
+                st.button(
+                    wilayah,
+                    key=f"saring_{wilayah}",
+                    type="primary" if aktif else "secondary",
+                    width="stretch",
+                    on_click=ganti_saringan,
+                    args=(wilayah,),
+                )
 
     semua = saring(list(CERITA.items()), s.wilayah, s.kata_cari)
     if not semua:
@@ -99,15 +110,16 @@ def halaman_daftar() -> None:
             with wadah:
                 kartu_cerita(kode, cerita)
 
-    kiri, tengah, kanan = st.columns([1, 1, 1], vertical_alignment="center")
-    with kiri:
-        st.button("Sebelumnya", key="tombol_sebelum", width="stretch", disabled=s.nomor_halaman <= 1,
-                  on_click=pindah_halaman, args=(s.nomor_halaman - 1,))
-    with tengah:
-        st.html(f'<p class="kecil" style="text-align:center">Halaman {s.nomor_halaman} dari {total}</p>')
-    with kanan:
-        st.button("Berikutnya", key="tombol_berikut", width="stretch", disabled=s.nomor_halaman >= total,
-                  on_click=pindah_halaman, args=(s.nomor_halaman + 1,))
+    with st.container(key="baris_paginasi"):
+        kiri, tengah, kanan = st.columns([1, 1, 1], vertical_alignment="center")
+        with kiri:
+            st.button("Sebelumnya", key="tombol_sebelum", width="stretch", disabled=s.nomor_halaman <= 1,
+                      on_click=pindah_halaman, args=(s.nomor_halaman - 1,))
+        with tengah:
+            st.html(f'<p class="kecil" style="text-align:center">Halaman {s.nomor_halaman} dari {total}</p>')
+        with kanan:
+            st.button("Berikutnya", key="tombol_berikut", width="stretch", disabled=s.nomor_halaman >= total,
+                      on_click=pindah_halaman, args=(s.nomor_halaman + 1,))
 
     with st.expander("Untuk orang tua dan guru"):
         st.text_input("Cari judul cerita", key="kata_cari", on_change=ganti_saringan, args=(s.wilayah,))
@@ -167,13 +179,14 @@ def narator_cerita(keadaan: str, teks: str = "", durasi_bicara: float = 0.0, sta
     supaya tidak ada teks ganda.
     """
     kelas = f" {status}" if status in {"benar", "hampir", "salah", "kunci", "ulang"} else ""
-    kiri, kanan = st.columns([1, 2.1], vertical_alignment="center", gap="small")
-    with kiri:
-        tampilkan_narator(keadaan, lebar=180)
-    with kanan:
-        if teks.strip():
-            st.markdown(f'<div class="gelembung narator-teks{kelas}"><p>{html.escape(teks.strip())}</p></div>',
-                        unsafe_allow_html=True)
+    with st.container(key="baris_narator"):
+        kiri, kanan = st.columns([1, 2.1], vertical_alignment="center", gap="small")
+        with kiri:
+            tampilkan_narator(keadaan, lebar=180)
+        with kanan:
+            if teks.strip():
+                st.markdown(f'<div class="gelembung narator-teks{kelas}"><p>{html.escape(teks.strip())}</p></div>',
+                            unsafe_allow_html=True)
 
 
 def tahap_dengar(cerita: dict, adegan: dict, panggung, kontrol) -> None:
@@ -210,15 +223,16 @@ def tahap_tanya(cerita: dict, adegan: dict, panggung, kontrol) -> None:
         # Satu baris: speaker dan mikrofon berdampingan, keduanya selebar kolom.
         # Mikrofon mulai "nonaktif" (menunggu) dan baru terbuka setelah suara habis.
         kunci_mik = f"tanya_{s.kode}_{s.indeks}_{s.nonce_mic}"
-        kolom_suara, kolom_mik = st.columns(2, gap="small")
-        with kolom_suara:
-            siap = _narasi_selesai(kunci_mik, putar_suara(teks_suara))
-        rekam = _mikrofon_klasik if s.mikrofon_klasik else perekam
-        with kolom_mik:
-            # Hasil rekaman SELALU dibaca, walau narasi baru saja selesai di rerun lain.
-            # Selama narasi berjalan, mikrofon tetap terkunci (nonaktif) tanpa tunda,
-            # lalu terbuka pada rerun ketika latch _narasi_selesai sudah bernilai True.
-            _dengar(kunci_mik, 0.0 if siap else -1.0, rekam, tangani_rekaman)
+        with st.container(key="baris_suara_mik"):
+            kolom_suara, kolom_mik = st.columns(2, gap="small")
+            with kolom_suara:
+                siap = _narasi_selesai(kunci_mik, putar_suara(teks_suara))
+            rekam = _mikrofon_klasik if s.mikrofon_klasik else perekam
+            with kolom_mik:
+                # Hasil rekaman SELALU dibaca, walau narasi baru saja selesai di rerun lain.
+                # Selama narasi berjalan, mikrofon tetap terkunci (nonaktif) tanpa tunda,
+                # lalu terbuka pada rerun ketika latch _narasi_selesai sudah bernilai True.
+                _dengar(kunci_mik, 0.0 if siap else -1.0, rekam, tangani_rekaman)
 
         if balasan:
             kartu_banding(balasan, adegan, tampilkan_kunci=False)
@@ -256,17 +270,19 @@ def tahap_hasil(cerita: dict, adegan: dict, panggung, kontrol) -> None:
 
 def halaman_cerita() -> None:
     s = st.session_state
-    kiri, kanan = st.columns([5, 1], vertical_alignment="center")
-    with kiri:
-        papan_stiker()
-    with kanan:
-        st.button("Ganti cerita", key="tombol_ganti", width="stretch", on_click=ke_daftar)
+    with st.container(key="baris_atas_cerita"):
+        kiri, kanan = st.columns([5, 1], vertical_alignment="center")
+        with kiri:
+            papan_stiker()
+        with kanan:
+            st.button("Ganti cerita", key="tombol_ganti", width="stretch", on_click=ke_daftar)
 
-    panggung, kontrol = st.columns([1.6, 1], gap="large")
-    with panggung:
-        st.html(gambar_adegan(s.kode, s.indeks))
-    tahap = {"dengar": tahap_dengar, "tanya": tahap_tanya, "hasil": tahap_hasil}[s.tahap]
-    tahap(CERITA[s.kode], adegan_aktif(), panggung, kontrol)
+    with st.container(key="baris_panggung"):
+        panggung, kontrol = st.columns([1.6, 1], gap="large")
+        with panggung:
+            st.html(gambar_adegan(s.kode, s.indeks))
+        tahap = {"dengar": tahap_dengar, "tanya": tahap_tanya, "hasil": tahap_hasil}[s.tahap]
+        tahap(CERITA[s.kode], adegan_aktif(), panggung, kontrol)
 
 
 def halaman_tamat() -> None:
@@ -285,11 +301,12 @@ def halaman_tamat() -> None:
     kertas(f'<div class="buku-stiker">{stiker}</div>')
     putar_suara(pesan)
 
-    kiri, kanan = st.columns(2)
-    with kiri:
-        st.button("Ulangi cerita", key="tombol_ulang", type="primary", width="stretch", on_click=mulai_cerita, args=(s.kode,))
-    with kanan:
-        st.button("Pilih cerita lain", key="tombol_lain", width="stretch", on_click=ke_daftar)
+    with st.container(key="baris_aksi_tamat"):
+        kiri, kanan = st.columns(2)
+        with kiri:
+            st.button("Ulangi cerita", key="tombol_ulang", type="primary", width="stretch", on_click=mulai_cerita, args=(s.kode,))
+        with kanan:
+            st.button("Pilih cerita lain", key="tombol_lain", width="stretch", on_click=ke_daftar)
 
     baris = "".join(
         f'<tr><td>{html.escape(r["tanya"])}</td><td>{html.escape(r["dengar"])}</td>'
@@ -297,9 +314,10 @@ def halaman_tamat() -> None:
         for r in s.riwayat
     )
     kertas(
-        '<p class="kecil"><b>Catatan untuk guru</b></p><table class="tabel-hasil">'
+        '<p class="kecil"><b>Catatan untuk guru</b></p>'
+        '<div class="bungkus-tabel"><table class="tabel-hasil">'
         "<tr><th>Pertanyaan</th><th>Jawaban anak</th><th>Jawaban sistem</th><th>Skor</th><th>Status</th></tr>"
-        f"{baris}</table>"
+        f"{baris}</table></div>"
     )
 
 
@@ -357,12 +375,13 @@ def tahap_ucap(kartu: dict, semua: list[dict], panggung, kontrol) -> None:
     with kontrol:
         # Satu baris: speaker dan mikrofon berdampingan, sama seperti tahap_tanya.
         kunci_mik = f"ucap_{s.no_kartu}_{s.nonce_mic}"
-        kolom_suara, kolom_mik = st.columns(2, gap="small")
-        with kolom_suara:
-            siap = _narasi_selesai(kunci_mik, putar_suara(teks_suara))
-        rekam = _mikrofon_klasik if s.mikrofon_klasik else perekam
-        with kolom_mik:
-            _dengar(kunci_mik, 0.0 if siap else -1.0, rekam, tangani_rekaman_kartu)
+        with st.container(key="baris_suara_mik"):
+            kolom_suara, kolom_mik = st.columns(2, gap="small")
+            with kolom_suara:
+                siap = _narasi_selesai(kunci_mik, putar_suara(teks_suara))
+            rekam = _mikrofon_klasik if s.mikrofon_klasik else perekam
+            with kolom_mik:
+                _dengar(kunci_mik, 0.0 if siap else -1.0, rekam, tangani_rekaman_kartu)
 
         if s.atur_ketik:
             teks = st.text_input("Jawaban anak", key=f"ketik_kartu_{s.no_kartu}_{s.nonce_mic}")
@@ -388,24 +407,26 @@ def tahap_hasil_kartu(kartu: dict, panggung, kontrol) -> None:
 def halaman_kartu() -> None:
     s = st.session_state
     kartu = kartu_aktif()
-    kiri, kanan = st.columns([5, 1], vertical_alignment="center")
-    with kiri:
-        st.html(f'<p class="anak-judul" style="text-align:left">Kartu {s.no_kartu + 1} '
-                f'dari {len(s.sesi_kartu)}</p>')
-    with kanan:
-        st.button("Selesai", key="tombol_selesai_kartu", width="stretch", on_click=ke_beranda)
+    with st.container(key="baris_atas_kartu"):
+        kiri, kanan = st.columns([5, 1], vertical_alignment="center")
+        with kiri:
+            st.html(f'<p class="anak-judul" style="text-align:left">Kartu {s.no_kartu + 1} '
+                    f'dari {len(s.sesi_kartu)}</p>')
+        with kanan:
+            st.button("Selesai", key="tombol_selesai_kartu", width="stretch", on_click=ke_beranda)
 
-    panggung, kontrol = st.columns([1.6, 1], gap="large")
-    tampilkan_kata = s.tahap_kartu != "ucap" or s.percobaan > 0
-    with panggung:
-        _panel_kartu(kartu, tampilkan_kata=tampilkan_kata)
+    with st.container(key="baris_panggung"):
+        panggung, kontrol = st.columns([1.6, 1], gap="large")
+        tampilkan_kata = s.tahap_kartu != "ucap" or s.percobaan > 0
+        with panggung:
+            _panel_kartu(kartu, tampilkan_kata=tampilkan_kata)
 
-    if s.tahap_kartu == "kenal":
-        tahap_kenal(kartu, panggung, kontrol)
-    elif s.tahap_kartu == "ucap":
-        tahap_ucap(kartu, s.sesi_kartu, panggung, kontrol)
-    else:
-        tahap_hasil_kartu(kartu, panggung, kontrol)
+        if s.tahap_kartu == "kenal":
+            tahap_kenal(kartu, panggung, kontrol)
+        elif s.tahap_kartu == "ucap":
+            tahap_ucap(kartu, s.sesi_kartu, panggung, kontrol)
+        else:
+            tahap_hasil_kartu(kartu, panggung, kontrol)
 
 
 def halaman_selesai_kartu() -> None:

@@ -37,10 +37,59 @@ from modul.konfigurasi import WARNA_BERANDA, WARNA_TEMA
 from modul.korpus import CERITA
 from modul.status import siapkan_state
 
-HALAMAN = {
-    "beranda": halaman_beranda, "daftar": halaman_daftar, "cerita": halaman_cerita, "tamat": halaman_tamat,
-    "kartu": halaman_kartu, "selesai_kartu": halaman_selesai_kartu,
-}
+def _buat_halaman() -> dict[str, st.Page]:
+    return {
+        "beranda": st.Page(halaman_beranda, title="Celoteh", default=True),
+        "daftar": st.Page(halaman_daftar, title="Cerita Rakyat · Celoteh", url_path="cerita-rakyat"),
+        "cerita": st.Page(halaman_cerita, title="Cerita · Celoteh", url_path="cerita"),
+        "tamat": st.Page(halaman_tamat, title="Tamat · Celoteh", url_path="cerita-tamat"),
+        "kartu": st.Page(halaman_kartu, title="Flashcard · Celoteh", url_path="flashcard"),
+        "selesai_kartu": st.Page(halaman_selesai_kartu, title="Selesai · Celoteh", url_path="flashcard-selesai"),
+    }
+
+
+def _nama_rute(peta: dict[str, st.Page], aktif: st.Page) -> str:
+    for nama, halaman in peta.items():
+        if halaman == aktif:
+            return nama
+    return "beranda"
+
+
+def _sinkronkan_halaman(peta: dict[str, st.Page], aktif: st.Page) -> None:
+    """Menjaga sinkronisasi antara URL (st.navigation) dan st.session_state.halaman."""
+    s = st.session_state
+    rute_url = _nama_rute(peta, aktif)
+    diminta = s.pop("_navigasi_diminta", None)
+
+    if diminta and diminta in peta:
+        s.halaman = diminta
+        if diminta != rute_url:
+            s._rute_terakhir = diminta
+            st.switch_page(peta[diminta])
+        s._rute_terakhir = rute_url
+        return
+
+    if s._rute_terakhir is None and rute_url == "beranda" and s.halaman in peta and s.halaman != "beranda":
+        target = s.halaman
+        s._rute_terakhir = target
+        st.switch_page(peta[target])
+
+    if s._rute_terakhir != rute_url:
+        s.halaman = rute_url
+        if rute_url in ("beranda", "daftar"):
+            s.kode = None
+            s.balasan = None
+
+    if rute_url in ("cerita", "tamat") and not s.kode:
+        s.halaman = "daftar"
+        s._rute_terakhir = "daftar"
+        st.switch_page(peta["daftar"])
+    if rute_url in ("kartu", "selesai_kartu") and (not s.tema_kartu or not s.sesi_kartu):
+        s.halaman = "beranda"
+        s._rute_terakhir = "beranda"
+        st.switch_page(peta["beranda"])
+
+    s._rute_terakhir = rute_url
 
 
 def warna_aktif() -> dict:
@@ -56,6 +105,10 @@ def warna_aktif() -> dict:
 def main() -> None:
     st.set_page_config(page_title="Celoteh", page_icon="💬", layout="wide")
     siapkan_state()
+    peta = _buat_halaman()
+    aktif = st.navigation(list(peta.values()), position="hidden")
+    _sinkronkan_halaman(peta, aktif)
+
     pasang_css(warna_aktif())
 
     # Pengaturan guru ada di sidebar (bisa dilipat). Dijalankan lebih dulu supaya
@@ -63,7 +116,7 @@ def main() -> None:
     pengaturan_guru()
     menu_volume()
     pasang_backsound()
-    HALAMAN[st.session_state.halaman]()
+    aktif.run()
 
 
 if __name__ == "__main__":
