@@ -13,7 +13,7 @@ from modul.daftar import potong_halaman, saring
 from modul.flashcard import gambar_kartu, pengecoh
 from modul.ilustrasi import gambar_adegan
 from modul.komponen import judul_balok, kartu_banding, kertas, panel_detail_nlp, papan_stiker
-from modul.konfigurasi import MAKS_GANGGUAN_SUARA
+from modul.konfigurasi import FOLDER, MAKS_GANGGUAN_SUARA
 from modul.korpus import CERITA, FLASHCARD
 from modul.mikrofon import perekam, perkirakan_durasi
 from modul.narator_video import tampilkan_narator
@@ -40,18 +40,25 @@ def kejutkan_aku() -> None:
     mulai_cerita(random.choice(list(CERITA)))
 
 
+def _ikon_tema(slug: str, emoji: str, alt: str) -> str:
+    for ekst in (".webp", ".png", ".jpg"):
+        if (FOLDER / "static" / "gambar" / "menu" / f"{slug}{ekst}").is_file():
+            return f'<img class="tema-gambar" src="/app/static/gambar/menu/{slug}{ekst}" alt="{html.escape(alt)}">'
+    return f'<div class="tema-ikon" aria-hidden="true">{emoji}</div>'
+
+
 def halaman_beranda() -> None:
     st.html(judul_balok("CELOTEH") + '<p class="anak-judul">Mau belajar apa hari ini?</p>')
     tema = [
-        ("Cerita Rakyat", f'{len(CERITA)} cerita', "pilih_tema_rakyat", lambda: ke_daftar(), "📖"),
-        ("Hewan", f'{len(FLASHCARD["hewan"]["kartu"])} kartu', "pilih_tema_hewan", lambda: mulai_kartu("hewan"), "🐾"),
-        ("Buah", f'{len(FLASHCARD["buah"]["kartu"])} kartu', "pilih_tema_buah", lambda: mulai_kartu("buah"), "🍎"),
+        ("Cerita Rakyat", f'{len(CERITA)} cerita', "pilih_tema_rakyat", lambda: ke_daftar(), "cerita_rakyat", "📖"),
+        ("Hewan", f'{len(FLASHCARD["hewan"]["kartu"])} kartu', "pilih_tema_hewan", lambda: mulai_kartu("hewan"), "hewan", "🐾"),
+        ("Buah", f'{len(FLASHCARD["buah"]["kartu"])} kartu', "pilih_tema_buah", lambda: mulai_kartu("buah"), "buah", "🍎"),
     ]
     with st.container(key="baris_tema"):
-        for wadah, (nama, keterangan, kunci, aksi, ikon) in zip(st.columns(3, gap="medium"), tema):
+        for wadah, (nama, keterangan, kunci, aksi, slug, ikon) in zip(st.columns(3, gap="medium"), tema):
             with wadah:
                 kertas(
-                    f'<div class="tema-ikon" aria-hidden="true">{ikon}</div>'
+                    f'{_ikon_tema(slug, ikon, nama)}'
                     f'<h3>{html.escape(nama)}</h3><p>{html.escape(keterangan)}</p>',
                     "kartu-tema"
                 )
@@ -297,16 +304,19 @@ def halaman_tamat() -> None:
         f'<span>{a["stiker"]}</span>' if i in didapat else f'<span class="kosong">{a["stiker"]}</span>'
         for i, a in enumerate(cerita["adegan"])
     )
-    kertas(f'<p class="bacaan" style="max-width:none;text-align:center">{html.escape(pesan)}</p>')
-    kertas(f'<div class="buku-stiker">{stiker}</div>')
-    putar_suara(pesan)
-
-    with st.container(key="baris_aksi_tamat"):
-        kiri, kanan = st.columns(2)
-        with kiri:
-            st.button("Ulangi cerita", key="tombol_ulang", type="primary", width="stretch", on_click=mulai_cerita, args=(s.kode,))
-        with kanan:
-            st.button("Pilih cerita lain", key="tombol_lain", width="stretch", on_click=ke_daftar)
+    with st.container(key="baris_panggung"):
+        panggung, kontrol = st.columns([1.6, 1], gap="large")
+        with panggung:
+            narator_cerita("benar", pesan, perkirakan_durasi(pesan), status="benar")
+            kertas(f'<div class="buku-stiker">{stiker}</div>')
+        with kontrol:
+            putar_suara(pesan)
+            with st.container(key="baris_aksi_tamat"):
+                kiri, kanan = st.columns(2)
+                with kiri:
+                    st.button("Ulangi cerita", key="tombol_ulang", type="primary", width="stretch", on_click=mulai_cerita, args=(s.kode,))
+                with kanan:
+                    st.button("Pilih cerita lain", key="tombol_lain", width="stretch", on_click=ke_daftar)
 
     baris = "".join(
         f'<tr><td>{html.escape(r["tanya"])}</td><td>{html.escape(r["dengar"])}</td>'
@@ -435,7 +445,11 @@ def halaman_selesai_kartu() -> None:
     pesan = f"Hebat! Kamu sudah menyelesaikan {jumlah} kartu. Yuk, pilih yang lain!"
 
     st.html(judul_balok("SELESAI"))
-    kertas(f'<p class="bacaan" style="max-width:none;text-align:center">{html.escape(pesan)}</p>')
-    putar_suara(pesan)
-    st.button("Kembali ke beranda", key="tombol_kembali_beranda", type="primary", width="stretch",
-              on_click=ke_beranda)
+    with st.container(key="baris_panggung"):
+        panggung, kontrol = st.columns([1.6, 1], gap="large")
+        with panggung:
+            narator_cerita("benar", pesan, perkirakan_durasi(pesan), status="benar")
+        with kontrol:
+            putar_suara(pesan)
+            st.button("Kembali ke beranda", key="tombol_kembali_beranda", type="primary", width="stretch",
+                      on_click=ke_beranda)
