@@ -827,6 +827,28 @@ def uji_pemuat_gambar_statis():
             assert "data:image/svg+xml;base64," in ilustrasi.gambar_adegan("kancil", 1)
         ilustrasi.gambar_adegan.cache_clear()
 
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
+    assert not at.exception, at.exception
+    beranda_html = " ".join(e.value for e in at.get("html"))
+    for slug in ("cerita_rakyat", "hewan", "buah"):
+        assert f"/app/static/gambar/menu/{slug}.webp" in beranda_html, slug
+
+    at_tamat = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
+    at_tamat.session_state["halaman"] = "tamat"
+    at_tamat.session_state["kode"] = "kancil"
+    at_tamat.run()
+    assert not at_tamat.exception, at_tamat.exception
+    assert at_tamat.button(key="tombol_ulang") and at_tamat.button(key="tombol_lain")
+
+    at_selesai = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
+    at_selesai.session_state["halaman"] = "selesai_kartu"
+    at_selesai.session_state["tema_kartu"] = "buah"
+    at_selesai.session_state["sesi_kartu"] = korpus.FLASHCARD["buah"]["kartu"][:konfigurasi.JUMLAH_KARTU_SESI]
+    at_selesai.run()
+    assert not at_selesai.exception, at_selesai.exception
+    assert at_selesai.button(key="tombol_kembali_beranda")
+
 
 def jalankan_uji() -> bool:
     """Menjalankan semua fungsi uji_* di berkas ini dan mencetak ringkasannya."""
