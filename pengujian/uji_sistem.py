@@ -549,6 +549,13 @@ def uji_asap_beranda_daftar():
     assert not at.exception, at.exception
     assert at.session_state["halaman"] == "cerita"
 
+    at_mob = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
+    at_mob.button(key="pilih_tema_rakyat").click().run()
+    at_mob.selectbox(key="pilih_wilayah_mobile").select("Sumatera").run()
+    assert not at_mob.exception, at_mob.exception
+    assert at_mob.session_state["wilayah"] == "Sumatera"
+    assert at_mob.session_state["nomor_halaman"] == 1
+
 
 # Flashcard kata (korpus/flashcard/*.json dan modul/flashcard.py)
 
@@ -826,6 +833,28 @@ def uji_pemuat_gambar_statis():
             assert "/app/static/gambar/cerita/kancil_1.webp" in ilustrasi.gambar_adegan("kancil", 0)
             assert "data:image/svg+xml;base64," in ilustrasi.gambar_adegan("kancil", 1)
         ilustrasi.gambar_adegan.cache_clear()
+
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
+    assert not at.exception, at.exception
+    beranda_html = " ".join(e.value for e in at.get("html"))
+    for slug in ("cerita_rakyat", "hewan", "buah"):
+        assert f"/app/static/gambar/menu/{slug}.webp" in beranda_html, slug
+
+    at_tamat = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
+    at_tamat.session_state["halaman"] = "tamat"
+    at_tamat.session_state["kode"] = "kancil"
+    at_tamat.run()
+    assert not at_tamat.exception, at_tamat.exception
+    assert at_tamat.button(key="tombol_ulang") and at_tamat.button(key="tombol_lain")
+
+    at_selesai = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30)
+    at_selesai.session_state["halaman"] = "selesai_kartu"
+    at_selesai.session_state["tema_kartu"] = "buah"
+    at_selesai.session_state["sesi_kartu"] = korpus.FLASHCARD["buah"]["kartu"][:konfigurasi.JUMLAH_KARTU_SESI]
+    at_selesai.run()
+    assert not at_selesai.exception, at_selesai.exception
+    assert at_selesai.button(key="tombol_kembali_beranda")
 
 
 def jalankan_uji() -> bool:

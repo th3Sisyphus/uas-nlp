@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
 """Halaman uji narator: keenam pose berdampingan dengan label.
 
-Jalankan: streamlit run uji_narator.py
+Jalankan: streamlit run pengujian/uji_narator.py
 """
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import streamlit as st
 
