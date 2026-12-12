@@ -38,7 +38,7 @@ header[data-testid="stHeader"] { background: transparent !important; }
   .balok-judul .balok:nth-child(5n+4){animation:b4 1.4s ease-in-out infinite;animation-delay:.42s}
   .balok-judul .balok:nth-child(5n+5){animation:b5 1.4s ease-in-out infinite;animation-delay:.56s}
   @keyframes gambar-muncul { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
-  .adegan, .gambar-kartu { animation: gambar-muncul .24s ease-out both; }
+  .adegan, .gambar-kartu, .tema-gambar { animation: gambar-muncul .24s ease-out both; }
 }
 .anak-judul {
   text-align:center; font-family:'Baloo 2','Trebuchet MS',sans-serif; font-weight:800;
@@ -95,6 +95,7 @@ header[data-testid="stHeader"] { background: transparent !important; }
 .kartu-tema h3 { font-family:'Baloo 2','Trebuchet MS',sans-serif; font-weight:800; font-size:clamp(1.4rem,3vw,1.9rem); color:var(--tinta); margin:0 0 .2rem; line-height:1.15; }
 .kartu-tema p { margin:0; font-size:1.05rem; }
 .tema-ikon { font-size:3.2rem; line-height:1.1; margin-bottom:.35rem; display:block; }
+.tema-gambar { width:112px; height:112px; object-fit:contain; display:block; margin:0 auto .45rem; border-radius:14px; }
 .kredit-beranda {
   margin: 2rem auto 0; max-width: 860px; text-align: center;
   padding: .75rem 1.2rem; border-radius: 16px;
@@ -111,6 +112,7 @@ header[data-testid="stHeader"] { background: transparent !important; }
 .st-key-tombol_sebelum button, .st-key-tombol_berikut button { min-height:64px; }
 [class*="st-key-saring_"] button { min-height:56px; }
 [class*="st-key-saring_"] button p { font-size:1rem; }
+.st-key-baris_filter_mobile { display:none; }
 
 /* Flashcard kata: kartu besar dengan satu kata */
 .kartu-kata { text-align:center; }
@@ -443,6 +445,7 @@ audio { width:100%; height:48px; }
   .kata-besar { font-size: 1.8rem; margin-top: .4rem; }
   .kartu-tema { padding: .8rem .75rem; margin-bottom: .5rem; }
   .tema-ikon { font-size: 2.4rem; margin-bottom: .25rem; }
+  .tema-gambar { width: 92px; height: 92px; margin-bottom: .3rem; }
   .kartu-cerita { padding: .6rem; margin-bottom: .5rem; }
   .kartu-cerita .adegan { max-height: 185px; }
   .kartu-cerita h3 { font-size: 1.25rem; margin-top: .45rem; }
@@ -483,11 +486,67 @@ audio { width:100%; height:48px; }
     min-height: 46px;
   }
 
-  /* Kartu tema beranda lebih compact di HP */
-  .kartu-tema { padding: .55rem .7rem; margin-bottom: .35rem; }
-  .kartu-tema h3 { font-size: 1.15rem; }
-  .kartu-tema p { font-size: .88rem; }
-  .tema-ikon { font-size: 2rem; margin-bottom: .15rem; }
+  /* Filter wilayah di mobile memakai dropdown, horizontal scroll disembunyikan */
+  .st-key-baris_filter { display: none !important; }
+  .st-key-baris_filter_mobile { display: block !important; margin-bottom: .35rem; }
+  .st-key-baris_filter_mobile [data-baseweb="select"] > div {
+    background: #fff;
+    border: 3px solid var(--tinta) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 0 var(--tinta);
+    color: var(--tinta);
+    font-family: 'Baloo 2', 'Trebuchet MS', sans-serif;
+    font-weight: 800;
+    min-height: 44px;
+  }
+
+  /* Kartu tema beranda: tata letak horizontal compact di HP agar tidak banyak ruang kosong */
+  .st-key-baris_tema [data-testid="stHorizontalBlock"] { gap: .75rem !important; }
+  .st-key-baris_tema [data-testid="stColumn"] [data-testid="stVerticalBlock"] { gap: .4rem !important; }
+  .kartu-tema {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: .75rem;
+    text-align: left;
+    padding: .45rem .8rem;
+    margin-bottom: 0;
+    overflow: hidden;
+  }
+  .kartu-tema .tema-gambar,
+  .kartu-tema .tema-ikon {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    margin: 0;
+  }
+  .kartu-tema .tema-gambar {
+    width: 72px;
+    height: 72px;
+    transform: scale(1.22);
+  }
+  .kartu-tema .tema-ikon {
+    font-size: 2.2rem;
+    text-align: center;
+  }
+  .kartu-tema h3 {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: end;
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .kartu-tema p {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+    font-size: .88rem;
+    margin: 0;
+  }
+  .st-key-baris_tema .stButton button {
+    min-height: 40px;
+    padding: .3rem .9rem !important;
+  }
 
   /* Kartu cerita 1 kolom compact dengan visual menarik untuk anak */
   .kartu-cerita .adegan { max-height: 155px; }

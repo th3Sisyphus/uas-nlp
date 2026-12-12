@@ -29,7 +29,11 @@ PER_HALAMAN = 6
 
 
 def ganti_saringan(wilayah: str) -> None:
-    st.session_state.update(wilayah=wilayah, nomor_halaman=1)
+    st.session_state.update(wilayah=wilayah, nomor_halaman=1, pilih_wilayah_mobile=wilayah)
+
+
+def _ubah_saringan_mobile() -> None:
+    ganti_saringan(st.session_state.pilih_wilayah_mobile)
 
 
 def pindah_halaman(nomor: int) -> None:
@@ -107,6 +111,16 @@ def halaman_daftar() -> None:
                     on_click=ganti_saringan,
                     args=(wilayah,),
                 )
+
+    with st.container(key="baris_filter_mobile"):
+        st.selectbox(
+            "Filter wilayah",
+            WILAYAH,
+            index=WILAYAH.index(s.wilayah),
+            key="pilih_wilayah_mobile",
+            label_visibility="collapsed",
+            on_change=_ubah_saringan_mobile,
+        )
 
     semua = saring(list(CERITA.items()), s.wilayah, s.kata_cari)
     if not semua:

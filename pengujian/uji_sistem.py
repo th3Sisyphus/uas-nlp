@@ -549,6 +549,13 @@ def uji_asap_beranda_daftar():
     assert not at.exception, at.exception
     assert at.session_state["halaman"] == "cerita"
 
+    at_mob = AppTest.from_file(str(FOLDER_PROYEK / "celoteh.py"), default_timeout=30).run()
+    at_mob.button(key="pilih_tema_rakyat").click().run()
+    at_mob.selectbox(key="pilih_wilayah_mobile").select("Sumatera").run()
+    assert not at_mob.exception, at_mob.exception
+    assert at_mob.session_state["wilayah"] == "Sumatera"
+    assert at_mob.session_state["nomor_halaman"] == 1
+
 
 # Flashcard kata (korpus/flashcard/*.json dan modul/flashcard.py)
 
